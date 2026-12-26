@@ -76,7 +76,7 @@ if(demo && tracks.dsa){
       capture=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:"browser"},audio:false,preferCurrentTab:true});
       const track=capture.getVideoTracks()[0];
       if(track.getSettings().displaySurface!=="browser" || (track.getCaptureHandle && track.getCaptureHandle()?.handle!==handle))throw Error("Choose the HabitForge browser tab only.");
-      const mime=["video/mp4;codecs=avc1.42001f","video/webm;codecs=vp8","video/webm"].find(t=>MediaRecorder.isTypeSupported(t));
+      const mime=["video/webm;codecs=vp8","video/webm","video/mp4"].find(t=>MediaRecorder.isTypeSupported(t));
       const video=new MediaRecorder(capture,mime?{mimeType:mime,videoBitsPerSecond:5000000}:undefined);
       const parts=[];
       video.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
