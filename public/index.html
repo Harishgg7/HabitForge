@@ -1,39 +1,64 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101021">
-<title>HabitForge · Quest map</title><link rel="stylesheet" href="/style.css"><script type="module" src="/app.js"></script></head>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101122">
+<title>HabitForge · Quest map</title>
+<link rel="stylesheet" href="/style.css"><script type="module" src="/app.js"></script>
+</head>
 <body>
 <header><div class="wrap head">
-<a class="brand" href="#home"><canvas data-art="flame" width="24" height="24"></canvas>Habit<span>Forge</span></a>
-<nav><button class="selected" id="homeNav">Quest map</button><button id="scanNav">Memory scan</button><button id="badges">Trophies</button></nav>
-<button id="profile" aria-label="View level and trophies"><canvas data-art="knight" width="24" height="24"></canvas><span id="level">LV. 1</span></button>
+<a class="brand" id="brand" href="#home"><canvas data-art="flame" width="24" height="24"></canvas>Habit<span>Forge</span></a>
+<nav aria-label="Main">
+<button class="selected" id="homeNav"><span data-symbol="map"></span>Quest map</button>
+<button id="scanNav"><span data-symbol="wave"></span>Memory scan</button>
+<button id="badges"><span data-symbol="trophy"></span>Trophies</button>
+</nav>
+<button id="profile" aria-label="View level and trophies"><canvas data-art="knight" width="24" height="24"></canvas><span id="level">Lv. 1</span><span data-symbol="down"></span></button>
 </div></header>
 <main id="home" class="wrap">
-<div class="row heading"><div><p class="tag" id="greeting">ADVENTURE LOG</p><h1>Welcome back, <span>Explorer!</span></h1></div>
-<div class="row controls"><button id="goal" class="plain">+ Voice plan</button><label class="choose"><span class="sr">Select your skill</span><select id="track" disabled><option>Loading tracks…</option></select></label></div></div>
-<section class="hero">
-<canvas id="world" width="440" height="120" aria-label="A red-caped adventurer watches the sun set over a mountain castle"></canvas>
-<div class="heroText"><div class="tag"><i></i> COMEBACK QUEST</div>
-<h2>Rekindle your skills</h2>
-<p>Three quick questions reveal what you remember and where to pick up again.</p>
-<div class="heroActions"><button id="scanStart" class="gold">Start memory scan <b>→</b></button><span>90 sec</span></div></div></section>
+<div class="row heading">
+<h1 id="pageTitle">Quest map</h1>
+<div class="row controls"><label class="choose"><span data-symbol="book"></span><span class="sr">Learning track</span><select id="track" disabled><option>Loading tracks…</option></select><span data-symbol="down"></span></label>
+<button id="goal" class="voice"><span data-symbol="mic"></span>Voice plan</button></div>
+</div>
+<div id="dashboard">
 <div class="columns">
-<section class="panel trail"><div class="row"><h3>Skill trail</h3><span id="count"></span></div>
-<div id="path"></div><div class="row next"><div><div class="tag" id="nextTag">NEXT QUEST</div><h4 id="nextName"></h4></div><button id="play" class="violet">Play quest →</button></div></section>
-<aside class="panel"><div class="row"><h3>Your progress</h3><button class="plain" id="allBadges">Trophies ↗</button></div>
-<div class="player"><canvas data-art="knight" width="24" height="24"></canvas><div><div class="row"><strong id="rank"></strong><span id="xp"></span></div><div class="meter"><i id="fill"></i></div><small id="nextLevel"></small></div></div>
-<div class="row daily"><h4>Daily quests</h4><span id="dailyCount"></span></div><div id="missions"></div>
-</aside></div>
-<div class="panel scan" id="scan" hidden>
-<div class="row"><h3>Comeback scan</h3><button id="closeScan" class="plain">Back to map ↑</button></div>
-<div class="row toolbar"><p id="track-description"></p><button id="sample" class="plain">Use sample answers</button><button id="reset" class="plain">Reset</button></div>
-<div class="scanGrid"><form id="scan-form"><div id="questions"></div>
-<div class="row"><span id="answered"></span><button id="submit" type="submit" class="gold" disabled>Analyze my recall →</button></div></form>
-<div id="map"><h4>Memory decay map</h4><div id="placeholder"><canvas data-art="crystal" width="24" height="24"></canvas><p id="hint">Answer all three prompts to reveal your recall map with Sarvam Prism.</p></div>
+<section class="panel trail" aria-label="Skill trail">
+<div class="landscape">
+<canvas id="world" width="384" height="176" aria-label="A mountain lake with a forest island, a watchtower and a crystal gate"></canvas>
+<div class="region"><span data-symbol="pin"></span><span id="locationName">Ember Valley</span></div>
+<div id="count"></div>
+<div id="path"></div>
+</div>
+<div class="row next"><div class="next-info"><canvas data-art="sword" width="24" height="24"></canvas><div><div class="tag" id="nextTag">Current quest</div><h2 id="nextName"></h2></div></div><button id="play" class="gold">Play quest →</button></div>
+</section>
+<aside>
+<section class="panel player">
+<div class="row"><div class="rankTitle"><span id="levelShield">1</span><div><div class="tag" id="rankLabel">Level 1</div><h3 id="rank">Explorer</h3></div></div>
+<button id="allBadges" aria-label="View earned trophies"><canvas data-art="trophy" width="24" height="24"></canvas><span id="trophyCount">0/4</span></button></div>
+<div class="meter" role="progressbar" aria-label="Level progress" aria-valuemin="0" aria-valuemax="60"><i id="fill"></i></div>
+<div class="row xpRow"><strong id="xp">0 XP</strong><small id="nextLevel"></small></div>
+</section>
+<section class="panel daily"><div class="row"><h3>Daily quests</h3><span id="dailyCount"></span></div><div id="missions"></div></section>
+</aside>
+</div>
+<section class="panel comeback">
+<canvas id="portal" width="112" height="56" aria-hidden="true"></canvas>
+<div><h3>Back after a break?</h3><p>Find out what to revisit with a 90-second voice check.</p></div>
+<button id="scanStart" class="violet"><span data-symbol="wave"></span>Start memory scan</button>
+</section>
+</div>
+<section class="scan" id="scan" hidden>
+<div class="row toolbar"><p id="track-description"></p><button id="sample" class="plain">Use sample answers</button><button id="reset" class="plain">Reset</button><button id="closeScan" class="plain">Back to map</button></div>
+<div class="scanGrid"><form class="panel" id="scan-form"><div id="questions"></div>
+<div class="row actions"><span id="answered"></span><button id="submit" type="submit" class="gold" disabled>Analyze my recall →</button></div></form>
+<div id="map" class="panel"><h3>Memory decay map</h3><div id="placeholder"><canvas data-art="crystal" width="24" height="24"></canvas><p id="hint">Answer all three prompts to reveal your recall map with Sarvam Prism.</p></div>
 <div id="results" aria-live="polite" hidden></div>
-<section id="recovery" hidden><h4>Your comeback plan</h4><div id="recovery-content"></div></section></div></div></div>
+<section id="recovery" hidden><h4>Your comeback plan</h4><div id="recovery-content"></div></section></div></div>
+</section>
 <p id="error" role="alert" hidden></p>
-<footer><span><i id="signal"></i> <span id="connection">Checking connection…</span></span><span id="demoTools"><a href="/?demo">Record 15s demo</a></span></footer></main>
+<footer><span><i id="signal"></i> <span id="connection">Checking connection…</span></span><span id="demoTools"><a href="/?demo">Record 15s demo</a></span></footer>
+</main>
 <dialog id="modal" aria-labelledby="modalTitle"><button id="close" aria-label="Close">×</button><div id="dialogBody"></div></dialog>
-<div id="toast" role="status" hidden></div>
 </body></html>

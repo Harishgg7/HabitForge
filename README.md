@@ -4,6 +4,7 @@
 A voice-first study coach for the Sarvam AI Year-End Hackathon, Learn a New Skill track. Returning after semester exams? Check three topics and pick up at the one that needs the most practice.
 
 ## Try it
+- The public hosted preview uses local quizzes, XP and browser storage, and includes the recorded live Prism scan. Voice and live AI requests are intentionally disabled there. See [the hosted preview files](docs/) and [the verified 15-second Prism recording](docs/HabitForge-Prism-15s.mp4).
 - Download the project and open HabitForge.html for the offline quest map. Choose DSA or beginner German. Each trail has three interactive challenges. A first clear earns 30 XP, every 60 XP unlocks a level, and the trophy room tracks milestones. Replays are free. Progress stays in browser storage.
 - For live AI, install Node.js 22 or newer, copy .env.example to .env and set SARVAM_API_KEY locally. Keep .env private. On Windows run Start-HabitForge.cmd. Elsewhere run `npm start` and open the printed local URL. No dependencies to install.
 - Voice plan records up to 29 seconds. Sarvam Dictate transcribes a goal and Sarvam 105B proposes five 15-minute exercises. The plan is saved in this browser separately from the two preset trails.
@@ -15,6 +16,7 @@ On desktop Chrome, click Record 15s demo in the live app. Select Record 15s demo
 
 ## Development
 - `node build-preview.mjs` rebuilds the standalone HTML from public/ and the preset questions.
+- `node build-hosted-preview.mjs` prepares the static `docs/` directory for GitHub Pages or Vercel. It does not include the API key or backend.
 - `node --test tests/*.test.mjs` runs offline tests with provider fixtures.
 - `node verify-live.mjs` makes billable test requests using a synthetic study sheet and test sentence. Document AI and Bulbul are probes only. The document upload UI and audio refresher are future work.
 - The Node server bundles art.js, game.js and app.js in that order. It serves a fixed set of public files. Keep it bound to loopback. Add authentication and quotas before exposing live API endpoints publicly.

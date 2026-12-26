@@ -23,37 +23,57 @@ function action(label,cls,fn){const btn=el('button',cls,label);btn.type='button'
 function drawTrail(){
  today();
  const topics=getTopics(),won=t=>game.wins.includes(t.id),current=topics.findIndex(t=>!won(t));
- $('count').textContent=topics.filter(won).length+' / 3 complete';
+ const cleared=topics.filter(won).length;
+ $('count').textContent=cleared+' / '+topics.length+' quests';
+ $('locationName').textContent=$('track').value==='dsa'?'Ember Valley':'Frostfall Lake';
  const xp=getXP(),lvl=Math.floor(xp/60)+1;
- $('level').textContent='LV. '+lvl;
+ $('level').textContent='Lv. '+lvl;
+ $('levelShield').textContent=lvl;
+ $('rankLabel').textContent='Level '+lvl;
  $('rank').textContent=['Explorer','Pathfinder','Ranger','Trailblazer'][Math.min(lvl-1,3)];
  $('xp').textContent=xp+' XP';
  $('fill').style.width=xp%60/60*100+'%';
+ $('fill').parentElement.setAttribute('aria-valuenow',xp%60);
  $('nextLevel').textContent=(60-xp%60)+' XP to level '+(lvl+1);
+ $('trophyCount').textContent=(Number(game.wins.length>0)+Number(game.scans>0)+Object.values(tracks).filter(t=>t.topics.every(won)).length)+'/4';
  $('path').replaceChildren();
  topics.forEach((t,i)=>{
   const state=won(t)?'cleared':i===current?'now':'locked';
   const btn=action('','node '+state,()=>quest(i));
-  btn.append(icon(icons[i]),el('span','',t.name),el('i','',won(t)?'✓':String(i+1)));
-  btn.setAttribute('aria-label',t.name+' '+state);
+  btn.style.left=sites[i][0]/384*100+'%';
+  btn.style.top=sites[i][1]/176*100+'%';
+  const label=el('span','nodeName',t.name);
+  label.prepend(glyph(won(t)?'check':state==='now'?'play':'lock'));
+  btn.append(label);
+  btn.setAttribute('aria-label',t.name+' '+(state==='now'?'current quest':state));
   $('path').append(btn);
  });
- $('nextTag').textContent=current<0?'TRAIL COMPLETE':'NEXT QUEST   +30 XP';
- $('nextName').textContent=current<0?'All three skills cleared':topics[current].name;
- $('play').textContent=current<0?'Replay →':'Play quest →';
+ $('nextTag').textContent=current<0?'Trail complete':'Quest '+(current+1)+' of 3';
+ if(current>=0)$('nextTag').append(el('span','reward','+30 XP'));
+ $('nextName').textContent=current<0?'All three quests cleared':topics[current].name;
+ $('play').textContent=current<0?'Replay':'Play quest';
+ $('play').append(glyph('right'));
  $('play').onclick=()=>quest(Math.max(0,current));
- const missions=[['practice','Try a challenge'],['win','Clear a quest'],['scan','Complete a recall scan']];
+ const missions=[['practice','Try a challenge','scroll'],['win','Clear a quest','sword'],['scan','Complete a memory scan','crystal']];
  $('missions').replaceChildren();
- for(const [key,label] of missions){
-  const done=game.daily.includes(key),row=el('div','mission'+(done?' done':''));
-  row.append(el('i','',done?'✓':''),el('span','',label),el('b','',done?'Done':key==='scan'&&offline?'Live only':''));
+ for(const [key,label,art] of missions){
+  const done=game.daily.includes(key),row=action('','mission'+(done?' done':''),()=>{
+    if(key==='scan')focusScan(true);
+    else quest(Math.max(0,current));
+  });
+  const status=el('i');
+  if(done)status.append(glyph('check'));
+  row.append(icon(art),el('span','',label),status);
+  row.setAttribute('aria-label',label+(done?', complete':', incomplete'));
+  if(offline&&key==='scan'){row.disabled=true;status.replaceChildren(glyph('lock'));row.title='Requires the live app'}
   $('missions').append(row);
  }
  $('dailyCount').textContent=game.daily.length+'/3';
- paintIcons();
+ paintIcons();paintLand($('track').value,current);
 }
 function openCard(art,title,text){
  const box=$('dialogBody'),h=el('h3','',title);h.id='modalTitle';
+ box.classList.remove('quiz');
  box.replaceChildren(icon(art),h,el('p','',text));paintIcons(box);
  if(!$('modal').open)$('modal').showModal();
  return box;
@@ -66,7 +86,8 @@ function quest(i,recovery=false){
  }
  const [q,choices,correct,explanation]=challenges[t.id];
  const box=openCard(icons[i],t.name,q);
- const feedback=el('p');feedback.setAttribute('role','status');
+ box.classList?.add('quiz');
+ const feedback=el('p','feedback');feedback.setAttribute('role','status');
  choices.forEach((choice,j)=>box.append(action(choice,'answer',e=>{
   mark('practice');
   if(j!==correct){e.currentTarget.classList.add('wrong');e.currentTarget.disabled=true;feedback.textContent='Try again. '+explanation;return}
@@ -87,19 +108,23 @@ function trophies(){
   ['Wordsmith','Complete the German trail',tracks.german.topics.every(t=>game.wins.includes(t.id))],
   ['Back in action','Complete a personal Prism scan',game.scans>0]
  ]){
-  const line=el('div','award'+(won?' won':''),(won?'★  ':'☆  ')+title);line.append(el('small','',desc));box.append(line);
+  const line=el('div','award badge'+(won?' won':''),title);line.prepend(icon(({ 'First spark':'flame','Forest keeper':'tree',Wordsmith:'scroll','Back in action':'crystal'})[title]));line.append(el('small','',desc));line.append(glyph(won?'check':'lock'));box.append(line);paintIcons(line);
  }
 }
 function focusScan(show){
  if(!show&&(busy||recorder))return;
  $('scan').hidden=!show;
+ $('dashboard').hidden=show;
+ $('pageTitle').textContent=show?'Memory scan':'Quest map';
+ document.title='HabitForge · '+$('pageTitle').textContent;
+ $('error').hidden=true;
  $('homeNav').classList.toggle('selected',!show);
  $('scanNav').classList.toggle('selected',show);
- if(show)$('scan').scrollIntoView({block:'start',behavior:'smooth'});
- else window.scrollTo({top:0,behavior:'smooth'});
+ window.scrollTo({top:0,behavior:'smooth'});
 }
 function setupGame(){
  $('goal').onclick=voicePlan;
+ $('brand').onclick=e=>{e.preventDefault();focusScan(false)};
  $('homeNav').onclick=$('closeScan').onclick=()=>focusScan(false);
  $('scanNav').onclick=$('scanStart').onclick=()=>focusScan(true);
  $('profile').onclick=$('allBadges').onclick=$('badges').onclick=trophies;
@@ -110,7 +135,7 @@ function setupGame(){
   $('demoTools').replaceChildren(el('span','','Start-HabitForge.cmd enables live AI'));
   $('hint').textContent='Open Start-HabitForge.cmd to enable Sarvam voice and recall scoring. The skill trail is playable offline.';
  }
- if(demo){$('scan').hidden=false;$('track').value='dsa'}
+ if(demo){$('dashboard').hidden=true;$('scan').hidden=false;$('track').value='dsa'}
  drawTrail();
 }
 
