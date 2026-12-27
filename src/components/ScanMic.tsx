@@ -64,7 +64,7 @@ export function ScanMic({ onText, onBusy, disabled, label, prompt="Speak answer"
   const recording = phase === "recording";
   return <div>
     <button type="button" disabled={!recording && (disabled || phase!=="idle")} onClick={speak}
-      className="inline-flex gap-2 items-center rounded-full bg-[#D9FA6D] px-4 py-2.5 text-sm font-bold disabled:opacity-50">
+      className="inline-flex gap-2 items-center rounded-full bg-[#55E6DC] px-4 py-2.5 text-sm font-bold disabled:opacity-50">
       {recording ? <Square size={15}/> : <Mic size={15}/>}
       {recording ? "Stop & transcribe" : phase==="starting" ? "Allow microphone…" : phase==="sending" ? "Transcribing…" : prompt}
       <span className="sr-only"> for {label}</span>

@@ -103,7 +103,7 @@ export function assertSameOrigin(request: Request): void {
   const expectedHttp = `http://${host}`;
   const expectedHttps = `https://${host}`;
   if (origin !== expectedHttp && origin !== expectedHttps) {
-    throw new HttpError("Open HabitForge on the local server.", 403);
+    throw new HttpError("Open Kairo on the local server.", 403);
   }
 }
 
@@ -262,7 +262,7 @@ export async function handleWeeklyReport(request: Request) {
   if (!input || !Number.isInteger(input.activeDays) || input.activeDays! < 0 || input.activeDays! > 7 || !Number.isInteger(input.quests) || input.quests! < 0 || input.quests! > 500 || !Number.isInteger(input.scans) || input.scans! < 0 || input.scans! > 500 || typeof input.shield !== "boolean") throw new HttpError("Invalid weekly activity.", 400);
   const apiKey = await getSarvamKey(); if (!apiKey) throw new HttpError("Live audio is not configured.", 503);
   await reserveJudgeUnits(request, 1);
-  const text = `Here is your HabitForge recap for the last seven days. You recorded practice on ${input.activeDays} days, completed ${input.quests} practice sessions, and ran ${input.scans} personal recall scans. ${input.shield ? "Your Exam Shield is currently active. Take the time you need." : "Keep your momentum with one small practice step today."} ${input.activeDays === 0 ? "A fresh start is always possible. Begin with a five minute warm up." : "Review a rusty topic next and try explaining it without notes."} Progress is built one session at a time.`;
+  const text = `Here is your Kairo recap for the last seven days. You recorded practice on ${input.activeDays} days, completed ${input.quests} practice sessions, and ran ${input.scans} personal recall scans. ${input.shield ? "Your Exam Shield is currently active. Take the time you need." : "Keep your momentum with one small practice step today."} ${input.activeDays === 0 ? "A fresh start is always possible. Begin with a five minute warm up." : "Review a rusty topic next and try explaining it without notes."} Progress is built one session at a time.`;
   return speakText(text, "en-IN", apiKey);
 }
 

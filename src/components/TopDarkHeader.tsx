@@ -18,7 +18,7 @@ import {
   Timer,
   Users,
 } from "lucide-react";
-import { BrandFlameLogo } from "./PastelIcons";
+import { KairoMark } from "./PastelIcons";
 
 export type NavTab = "home" | "comeback" | "squad" | "voice" | "shield";
 export type FilterPill = "all" | "dsa" | "german" | "comeback" | "quicksave" | "shield";
@@ -42,7 +42,7 @@ interface TopDarkHeaderProps {
 
 const NAV_ITEMS: Array<{ id: NavTab; label: string; Icon: React.ComponentType<{ className?: string }> }> = [
   { id: "home", label: "Home", Icon: Home },
-  { id: "comeback", label: "Comeback", Icon: RotateCcw },
+  { id: "comeback", label: "Return", Icon: RotateCcw },
   { id: "squad", label: "Squad", Icon: Users },
   { id: "voice", label: "Voice", Icon: Mic },
   { id: "shield", label: "Shield", Icon: Shield },
@@ -65,7 +65,7 @@ export function TopDarkHeader({
   onOpenProfile,
 }: TopDarkHeaderProps) {
   return (
-    <header className="bg-[#1E1E22] text-white px-4 sm:px-7 pt-5 pb-20 lg:pb-24 rounded-t-[28px]">
+    <header className="bg-[#10121B] text-white px-4 sm:px-7 pt-5 pb-20 lg:pb-24 rounded-t-[28px]">
       {/* Row 1: Brand, Center Pill Nav, Right Controls */}
       <div className="flex items-center justify-between gap-3">
         <button
@@ -73,8 +73,8 @@ export function TopDarkHeader({
           onClick={() => onSelectNav("home")}
           className="flex items-center gap-2.5 text-left group cursor-pointer focus:outline-none"
         >
-          <BrandFlameLogo className="w-8 h-8 transition-transform group-hover:scale-105" />
-          <span className="text-[21px] font-extrabold tracking-tight text-white">HabitForge</span>
+          <KairoMark className="w-8 h-8 transition-transform group-hover:scale-105" />
+          <span className="text-[21px] font-extrabold tracking-tight text-white">Kairo</span>
         </button>
 
         {/* Desktop Pill Nav */}
@@ -111,7 +111,7 @@ export function TopDarkHeader({
             aria-pressed={demoShowcase}
             className={`h-10 px-3 rounded-full border flex items-center gap-2 text-xs font-semibold transition-all cursor-pointer ${
               demoShowcase
-                ? "bg-[#D9FA6D] text-[#18181B] border-[#D9FA6D]"
+                ? "bg-[#55E6DC] text-[#10121B] border-[#55E6DC]"
                 : "bg-[#27272C] text-zinc-300 border-white/[0.08] hover:bg-[#32323A]"
             }`}
           >
@@ -127,7 +127,7 @@ export function TopDarkHeader({
           >
             <Bell className="w-4 h-4" />
             {hasUnreadScan && (
-              <span className="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-[#FF6B57] ring-2 ring-[#1E1E22]" />
+              <span className="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-[#FF6B57] ring-2 ring-[#10121B]" />
             )}
           </button>
 
@@ -135,10 +135,10 @@ export function TopDarkHeader({
             type="button"
             onClick={onOpenProfile}
             aria-label="Open learner profile and achievements"
-            className="w-10 h-10 rounded-full bg-gradient-to-br from-[#A78BFA] to-[#4F8BFF] p-0.5 shadow-sm hover:scale-105 transition-transform cursor-pointer"
+            className="w-10 h-10 rounded-full bg-gradient-to-br from-[#7382FF] to-[#5865FF] p-0.5 shadow-sm hover:scale-105 transition-transform cursor-pointer"
           >
             <span className="w-full h-full rounded-full bg-[#27272C] flex items-center justify-center text-sm font-bold text-white">
-              H
+              K
             </span>
           </button>
         </div>
@@ -152,19 +152,19 @@ export function TopDarkHeader({
           </h1>
 
           {demoShowcase && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D9FA6D]/15 border border-[#D9FA6D]/40 text-[#D9FA6D] text-xs font-semibold">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#55E6DC]/15 border border-[#55E6DC]/40 text-[#55E6DC] text-xs font-semibold">
               <Sparkles className="w-3.5 h-3.5" />
               Sample Showcase
             </span>
           )}
           {examShield && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#4F8BFF]/20 border border-[#4F8BFF]/40 text-[#93C5FD] text-xs font-semibold">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#5865FF]/20 border border-[#5865FF]/40 text-[#93C5FD] text-xs font-semibold">
               <Shield className="w-3.5 h-3.5" />
               Exam Shield Active
             </span>
           )}
           {quickSave5m && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#9CE840]/20 border border-[#9CE840]/40 text-[#D9FA6D] text-xs font-semibold">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#39CBBF]/20 border border-[#39CBBF]/40 text-[#55E6DC] text-xs font-semibold">
               <Flame className="w-3.5 h-3.5" />
               5m Quick Save
             </span>
@@ -196,7 +196,7 @@ export function TopDarkHeader({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search"
-              className="w-full h-10 pl-10 pr-4 rounded-full bg-[#27272C] border border-white/[0.06] text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#A78BFA]"
+              className="w-full h-10 pl-10 pr-4 rounded-full bg-[#27272C] border border-white/[0.06] text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#7382FF]"
             />
           </label>
           <button
@@ -231,7 +231,7 @@ export function TopDarkHeader({
           onClick={() => onSelectFilter("dsa")}
           className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
             activeFilter === "dsa"
-              ? "bg-[#ECE3FF] text-[#18181B]"
+              ? "bg-[#E4EAFF] text-[#10121B]"
               : "bg-[#27272C] text-zinc-300 border border-white/[0.05] hover:bg-[#303038]"
           }`}
         >
@@ -244,12 +244,12 @@ export function TopDarkHeader({
           onClick={() => onSelectFilter("german")}
           className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
             activeFilter === "german"
-              ? "bg-[#FFE2EC] text-[#18181B]"
+              ? "bg-[#D4FAF5] text-[#10121B]"
               : "bg-[#27272C] text-zinc-300 border border-white/[0.05] hover:bg-[#303038]"
           }`}
         >
           <span className="inline-flex flex-col w-3.5 h-2.5 rounded-[2px] overflow-hidden" aria-hidden="true">
-            <span className="h-1/3 bg-[#18181B]" />
+            <span className="h-1/3 bg-[#10121B]" />
             <span className="h-1/3 bg-[#EF4444]" />
             <span className="h-1/3 bg-[#FACC15]" />
           </span>
@@ -261,11 +261,11 @@ export function TopDarkHeader({
           onClick={() => onSelectFilter("comeback")}
           className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
             activeFilter === "comeback"
-              ? "bg-[#D9FA6D] text-[#18181B]"
+              ? "bg-[#55E6DC] text-[#10121B]"
               : "bg-[#27272C] text-zinc-300 border border-white/[0.05] hover:bg-[#303038]"
           }`}
         >
-          <Rocket className="w-3.5 h-3.5 text-[#A78BFA]" />
+          <Rocket className="w-3.5 h-3.5 text-[#7382FF]" />
           Memory scan
         </button>
 
@@ -274,7 +274,7 @@ export function TopDarkHeader({
           onClick={() => onSelectFilter("quicksave")}
           className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
             quickSave5m || activeFilter === "quicksave"
-              ? "bg-[#D9FA6D] text-[#18181B]"
+              ? "bg-[#55E6DC] text-[#10121B]"
               : "bg-[#27272C] text-zinc-300 border border-white/[0.05] hover:bg-[#303038]"
           }`}
         >
@@ -287,7 +287,7 @@ export function TopDarkHeader({
           onClick={() => onSelectFilter("shield")}
           className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
             examShield || activeFilter === "shield"
-              ? "bg-[#4F8BFF] text-white"
+              ? "bg-[#5865FF] text-white"
               : "bg-[#27272C] text-zinc-300 border border-white/[0.05] hover:bg-[#303038]"
           }`}
         >

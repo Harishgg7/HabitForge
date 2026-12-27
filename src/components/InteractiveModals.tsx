@@ -85,14 +85,14 @@ export function InteractiveModals({
   if (!modal) return null;
 
   return (
-    <dialog ref={dialog} aria-label="HabitForge practice" onCancel={onClose}
+    <dialog ref={dialog} aria-label="Kairo practice" onCancel={onClose}
       onClick={e=>{if(e.target===e.currentTarget) onClose();}}
       className="forge-dialog m-auto w-full max-w-2xl max-h-[92dvh] overflow-y-auto bg-white text-zinc-900 rounded-[26px] shadow-2xl backdrop:bg-black/55 backdrop:backdrop-blur-xs">
       <div className="p-4 sm:p-7">
         {modal.type === "notes" && <NotesPractice live={!!apiConfigured} onClose={onClose}/>}
         {(modal.type === "voice" || modal.type === "scan") && !apiConfigured ?
           <div className="space-y-4">
-            <ModalHeader badge="FREE PRACTICE" badgeClass="bg-[#D9FA6D]" title="Try a recall check"
+            <ModalHeader badge="FREE PRACTICE" badgeClass="bg-[#55E6DC]" title="Try a recall check"
               subtitle="Say your answer aloud, then check it yourself. Your microphone stays off. Live scoring requires judge access." onClose={onClose}/>
             {tracks[state.activeTrack].topics.map(topic=><div key={topic.id} className="bg-zinc-50 rounded-2xl p-4 text-sm">
               <p className="font-bold">{topic.question}</p>
@@ -181,7 +181,7 @@ function ModalHeader({
         <span className={`inline-block px-3 py-1 rounded-full text-[11px] font-bold ${badgeClass}`}>
           {badge}
         </span>
-        <h2 className="text-[22px] font-extrabold tracking-tight text-[#18181B] mt-2">{title}</h2>
+        <h2 className="text-[22px] font-extrabold tracking-tight text-[#10121B] mt-2">{title}</h2>
         <p className="text-sm text-zinc-500 mt-0.5">{subtitle}</p>
       </div>
       <button
@@ -342,7 +342,7 @@ function VoiceDrawerContent({
     <div className="space-y-5">
       <ModalHeader
         badge="VOICE CHECK-IN · SARVAM SAARAS & PRISM"
-        badgeClass="bg-[#D9FA6D] text-[#18181B]"
+        badgeClass="bg-[#55E6DC] text-[#10121B]"
         title="Speak your recall or goal"
         subtitle="Explain a concept aloud in Tamil, Hindi, English, or code-mix."
         onClose={onClose}
@@ -355,7 +355,7 @@ function VoiceDrawerContent({
             type="button"
             onClick={() => setMode("checkin")}
             className={`px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer ${
-              mode === "checkin" ? "bg-[#18181B] text-white" : "text-zinc-600"
+              mode === "checkin" ? "bg-[#10121B] text-white" : "text-zinc-600"
             }`}
           >
             Recall Check-In
@@ -364,7 +364,7 @@ function VoiceDrawerContent({
             type="button"
             onClick={() => setMode("goal")}
             className={`px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer ${
-              mode === "goal" ? "bg-[#18181B] text-white" : "text-zinc-600"
+              mode === "goal" ? "bg-[#10121B] text-white" : "text-zinc-600"
             }`}
           >
             New 15m Goal Plan
@@ -379,7 +379,7 @@ function VoiceDrawerContent({
               onClick={() => setLang(l.id)}
               className={`px-3 py-1 rounded-full text-xs font-semibold border cursor-pointer ${
                 lang === l.id
-                  ? "bg-[#ECE3FF] border-[#A78BFA] text-[#18181B]"
+                  ? "bg-[#E4EAFF] border-[#7382FF] text-[#10121B]"
                   : "bg-white border-zinc-200 text-zinc-600"
               }`}
             >
@@ -390,12 +390,12 @@ function VoiceDrawerContent({
       </div>
 
       {/* Live Recorder Card */}
-      <div className="rounded-[24px] bg-[#D9FA6D]/55 border border-[#BEE53D] p-5 flex flex-col items-center text-center gap-4">
+      <div className="rounded-[24px] bg-[#55E6DC]/55 border border-[#BEE53D] p-5 flex flex-col items-center text-center gap-4">
         <div className="flex items-center gap-1.5 h-8" aria-hidden="true">
           {[14, 24, 32, 20, 28, 16, 26, 18].map((h, i) => (
             <span
               key={i}
-              className={`w-1.5 rounded-full bg-[#18181B] transition-all ${
+              className={`w-1.5 rounded-full bg-[#10121B] transition-all ${
                 recording ? "animate-pulse" : "opacity-35"
               }`}
               style={{ height: recording ? `${h}px` : "10px" }}
@@ -409,8 +409,8 @@ function VoiceDrawerContent({
           onClick={toggleRecording}
           className={`w-16 h-16 rounded-full flex items-center justify-center transition-transform cursor-pointer shadow-lg disabled:opacity-45 ${
             recording
-              ? "bg-[#E84C9A] text-white scale-105"
-              : "bg-[#18181B] text-white hover:scale-105"
+              ? "bg-[#267ACC] text-white scale-105"
+              : "bg-[#10121B] text-white hover:scale-105"
           }`}
           aria-label={recording ? "Stop recording" : "Start voice recording"}
         >
@@ -424,7 +424,7 @@ function VoiceDrawerContent({
         </button>
 
         <div>
-          <p className="text-sm font-bold text-[#18181B]">
+          <p className="text-sm font-bold text-[#10121B]">
             {recording
               ? "Listening... Tap stop when finished (max 29s)"
               : mode === "goal"
@@ -449,7 +449,7 @@ function VoiceDrawerContent({
               id="voice-topic"
               value={selectedTopic}
               onChange={(e) => {setSelectedTopic(e.target.value);setTranscript("");setLastRecall(null);}}
-              className="text-xs font-bold rounded-full bg-zinc-100 px-3 py-1.5 text-[#18181B]"
+              className="text-xs font-bold rounded-full bg-zinc-100 px-3 py-1.5 text-[#10121B]"
             >
               {allTopics.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -469,14 +469,14 @@ function VoiceDrawerContent({
             rows={3}
             maxLength={2000}
             placeholder="Your spoken transcript appears here (or type your recall directly)..."
-            className="w-full rounded-2xl border border-zinc-200 p-3.5 text-sm focus:outline-none focus:border-[#18181B]"
+            className="w-full rounded-2xl border border-zinc-200 p-3.5 text-sm focus:outline-none focus:border-[#10121B]"
           />
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => setTranscript(activeTopicObj.example)}
-              className="text-xs font-bold text-zinc-500 hover:text-[#18181B] cursor-pointer"
+              className="text-xs font-bold text-zinc-500 hover:text-[#10121B] cursor-pointer"
             >
               Fill sample answer
             </button>
@@ -484,7 +484,7 @@ function VoiceDrawerContent({
               type="button"
               disabled={busy || !transcript.trim() || apiConfigured === false}
               onClick={submitRecallToPrism}
-              className="px-5 py-2.5 rounded-full bg-[#18181B] text-white text-xs font-bold disabled:opacity-45 cursor-pointer"
+              className="px-5 py-2.5 rounded-full bg-[#10121B] text-white text-xs font-bold disabled:opacity-45 cursor-pointer"
             >
               Score with Sarvam Prism →
             </button>
@@ -494,7 +494,7 @@ function VoiceDrawerContent({
       ) : (
         state.voicePlan && (
           <div className="space-y-2.5">
-            <p className="text-sm font-bold text-[#18181B]">
+            <p className="text-sm font-bold text-[#10121B]">
               Saved Voice Plan: {state.voicePlan.goal}
             </p>
             <div className="space-y-2">
@@ -507,7 +507,7 @@ function VoiceDrawerContent({
                     onClick={() => onTogglePlanStep(idx)}
                     className={`w-full text-left p-3.5 rounded-2xl border transition-all flex items-start justify-between gap-3 cursor-pointer ${
                       done
-                        ? "bg-[#D9FA6D]/40 border-[#9CE840]"
+                        ? "bg-[#55E6DC]/40 border-[#39CBBF]"
                         : "bg-zinc-50 border-zinc-100 hover:bg-zinc-100"
                     }`}
                   >
@@ -515,12 +515,12 @@ function VoiceDrawerContent({
                       <p className="text-xs font-bold text-zinc-500">
                         Step {idx + 1} · 15 min
                       </p>
-                      <p className="text-sm font-bold text-[#18181B]">{item.title}</p>
+                      <p className="text-sm font-bold text-[#10121B]">{item.title}</p>
                       <p className="text-xs text-zinc-600 mt-0.5">{item.task}</p>
                     </div>
                     <CheckCircle2
                       className={`w-5 h-5 shrink-0 ${
-                        done ? "text-[#18181B]" : "text-zinc-300"
+                        done ? "text-[#10121B]" : "text-zinc-300"
                       }`}
                     />
                   </button>
@@ -577,14 +577,14 @@ function SarvamAudioRefresher({ topicIds, apiConfigured, initialLanguage = "en-I
     finally { setBusy(false); }
   }
 
-  return <section className="rounded-2xl border border-[#D5C4FF] bg-[#F5F0FF] p-4 space-y-3">
+  return <section className="rounded-2xl border border-[#C1CDFF] bg-[#EEF2FF] p-4 space-y-3">
     <div className="flex items-center gap-2"><Volume2 className="w-4 h-4"/><h3 className="font-extrabold text-sm">Listen to your audio refresher</h3></div>
     <div className="flex flex-wrap items-center gap-2">
       <label className="text-xs font-bold" htmlFor="refresher-language">Language</label>
       <select id="refresher-language" value={language} disabled={busy} onChange={e => { setLanguage(e.target.value); setRunning(false); setRemaining(60); setResult(null); setError(""); }} className="rounded-xl border border-zinc-200 bg-white p-2 text-sm">
         {[ ["en-IN", "English"], ["ta-IN", "Tamil"], ["hi-IN", "Hindi"], ["te-IN", "Telugu"], ["kn-IN", "Kannada"], ["ml-IN", "Malayalam"] ].map(([id, name]) => <option key={id} value={id}>{name}</option>)}
       </select>
-      <button type="button" disabled={busy || apiConfigured !== true || !!result} onClick={generate} className="rounded-full bg-[#18181B] text-white px-4 py-2 text-xs font-bold disabled:opacity-45">{busy ? "Generating audio…" : result ? "Audio ready" : "Generate with Sarvam"}</button>
+      <button type="button" disabled={busy || apiConfigured !== true || !!result} onClick={generate} className="rounded-full bg-[#10121B] text-white px-4 py-2 text-xs font-bold disabled:opacity-45">{busy ? "Generating audio…" : result ? "Audio ready" : "Generate with Sarvam"}</button>
     </div>
     {apiConfigured === false && <p className="text-xs text-zinc-600">Live Sarvam audio is not configured. You can still use the written notes.</p>}
     {error && <p role="alert" className="text-xs text-rose-700">{error}</p>}
@@ -661,7 +661,7 @@ function RefresherQuestContent({
     <div className="space-y-5">
       <ModalHeader
         badge={tab === "refresher" ? "60-SECOND REFRESHER" : "QUICK PRACTICE"}
-        badgeClass={tab === "refresher" ? "bg-[#ECE3FF] text-[#18181B]" : "bg-[#DFEAFF] text-[#18181B]"}
+        badgeClass={tab === "refresher" ? "bg-[#E4EAFF] text-[#10121B]" : "bg-[#DBF4FF] text-[#10121B]"}
         title={quest.title}
         subtitle={
           alreadyWon
@@ -676,7 +676,7 @@ function RefresherQuestContent({
           type="button"
           onClick={() => setTab("refresher")}
           className={`py-2 rounded-full text-xs font-bold cursor-pointer ${
-            tab === "refresher" ? "bg-white text-[#18181B] shadow-xs" : "text-zinc-500"
+            tab === "refresher" ? "bg-white text-[#10121B] shadow-xs" : "text-zinc-500"
           }`}
         >
           60s Guided Refresher
@@ -685,7 +685,7 @@ function RefresherQuestContent({
           type="button"
           onClick={() => setTab("warmup")}
           className={`py-2 rounded-full text-xs font-bold cursor-pointer ${
-            tab === "warmup" ? "bg-white text-[#18181B] shadow-xs" : "text-zinc-500"
+            tab === "warmup" ? "bg-white text-[#10121B] shadow-xs" : "text-zinc-500"
           }`}
         >
           Try the question
@@ -695,12 +695,12 @@ function RefresherQuestContent({
       {tab === "refresher" ? (
         <div className="space-y-4">
           {apiConfigured && <SarvamAudioRefresher topicIds={[quest.id]} apiConfigured={apiConfigured}/>}
-          <div className="rounded-[22px] bg-[#ECE3FF]/65 p-4 flex items-center justify-between gap-3">
+          <div className="rounded-[22px] bg-[#E4EAFF]/65 p-4 flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-zinc-600">
                 Guided Walkthrough
               </p>
-              <p className="text-xl font-extrabold tabular-nums text-[#18181B] mt-0.5">
+              <p className="text-xl font-extrabold tabular-nums text-[#10121B] mt-0.5">
                 00:{String(secondsLeft).padStart(2, "0")}
               </p>
             </div>
@@ -708,7 +708,7 @@ function RefresherQuestContent({
               <button
                 type="button"
                 onClick={toggleBrowserSpeech}
-                className="px-3.5 py-2 rounded-full bg-white text-[#18181B] text-xs font-bold inline-flex items-center gap-1.5 shadow-xs cursor-pointer"
+                className="px-3.5 py-2 rounded-full bg-white text-[#10121B] text-xs font-bold inline-flex items-center gap-1.5 shadow-xs cursor-pointer"
               >
                 <Volume2 className="w-3.5 h-3.5" />
                 {speaking ? "Stop Readout" : "Browser Readout"}
@@ -717,7 +717,7 @@ function RefresherQuestContent({
                 type="button"
                 onClick={() => setRunningTimer((r) => !r)}
                 aria-label={runningTimer ? "Pause 60s timer" : "Start 60s timer"}
-                className="w-10 h-10 rounded-full bg-[#18181B] text-white flex items-center justify-center cursor-pointer"
+                className="w-10 h-10 rounded-full bg-[#10121B] text-white flex items-center justify-center cursor-pointer"
               >
                 {runningTimer ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
               </button>
@@ -730,7 +730,7 @@ function RefresherQuestContent({
                 key={i}
                 className="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-100 text-sm text-zinc-800 flex items-start gap-3"
               >
-                <span className="w-6 h-6 rounded-full bg-[#ECE3FF] text-[#18181B] text-xs font-extrabold flex items-center justify-center shrink-0">
+                <span className="w-6 h-6 rounded-full bg-[#E4EAFF] text-[#10121B] text-xs font-extrabold flex items-center justify-center shrink-0">
                   {i + 1}
                 </span>
                 <span>{step}</span>
@@ -742,7 +742,7 @@ function RefresherQuestContent({
             <button
               type="button"
               onClick={() => setTab("warmup")}
-              className="px-5 py-2.5 rounded-full bg-[#18181B] text-white text-xs font-bold cursor-pointer"
+              className="px-5 py-2.5 rounded-full bg-[#10121B] text-white text-xs font-bold cursor-pointer"
             >
               Try the question →
             </button>
@@ -750,11 +750,11 @@ function RefresherQuestContent({
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="rounded-2xl bg-[#DFEAFF]/60 p-4 border border-[#BFD6FF]">
+          <div className="rounded-2xl bg-[#DBF4FF]/60 p-4 border border-[#BFD6FF]">
             <p className="text-xs font-bold uppercase tracking-wider text-zinc-600">
               Choose one answer
             </p>
-            <p className="text-base font-bold text-[#18181B] mt-1">{quest.question}</p>
+            <p className="text-base font-bold text-[#10121B] mt-1">{quest.question}</p>
           </div>
 
           <div className="space-y-2.5">
@@ -777,10 +777,10 @@ function RefresherQuestContent({
                   }}
                   className={`w-full text-left px-4 py-3.5 rounded-2xl border text-sm font-semibold transition-all flex items-center gap-3 cursor-pointer ${
                     isSolved
-                      ? "bg-[#D9FA6D] border-[#9CE840] text-[#18181B]"
+                      ? "bg-[#55E6DC] border-[#39CBBF] text-[#10121B]"
                       : isWrong
                         ? "bg-rose-50 border-rose-200 text-rose-700 opacity-65"
-                        : "bg-white border-zinc-200 hover:border-[#18181B]"
+                        : "bg-white border-zinc-200 hover:border-[#10121B]"
                   }`}
                 >
                   <span className="w-7 h-7 rounded-full bg-zinc-100 text-xs font-extrabold flex items-center justify-center shrink-0">
@@ -799,8 +799,8 @@ function RefresherQuestContent({
           )}
 
           {clearedNow && (
-            <div ref={feedback} role="status" className="forge-success relative rounded-2xl bg-[#D9FA6D]/45 border border-[#9CE840] p-4 space-y-2">
-              <p className="text-sm font-extrabold text-[#18181B]">
+            <div ref={feedback} role="status" className="forge-success relative rounded-2xl bg-[#55E6DC]/45 border border-[#39CBBF] p-4 space-y-2">
+              <p className="text-sm font-extrabold text-[#10121B]">
                 {!alreadyWon && <span aria-hidden="true" className="forge-burst">
                   {Array.from({length:14},(_,i)=><i key={i} style={{
                     "--angle": (i*26-170)+"deg",
@@ -808,7 +808,7 @@ function RefresherQuestContent({
                     backgroundColor:["#8246ee","#f0458f","#2584ed","#76bb17"][i%4]
                   } as React.CSSProperties}/>)}
                 </span>}
-                {alreadyWon ? "Practice Complete!" : "Quest Cleared! +30 Forge XP"}
+                {alreadyWon ? "Practice Complete!" : "Quest Cleared! +30 Kairo XP"}
               </p>
               <p className="text-xs text-zinc-700">{quest.explanation}</p>
               <p className="text-xs font-semibold text-zinc-800 pt-1">
@@ -891,8 +891,8 @@ function ComebackScanContent({
   return (
     <div className="space-y-5">
       <ModalHeader
-        badge="COMEBACK ENGINE · SARVAM PRISM"
-        badgeClass="bg-[#ECE3FF] text-[#18181B]"
+        badge="KAIRO RETURN · SARVAM PRISM"
+        badgeClass="bg-[#E4EAFF] text-[#10121B]"
         title="What do you remember?"
         subtitle="Speak or type three answers. When you stop, Sarvam transcribes your voice. Review the text before scoring."
         onClose={onClose}
@@ -911,7 +911,7 @@ function ComebackScanContent({
                 setErrorMsg("");
               }}
               className={`px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer ${
-                trackId === id ? "bg-[#18181B] text-white" : "text-zinc-600"
+                trackId === id ? "bg-[#10121B] text-white" : "text-zinc-600"
               }`}
             >
               {tracks[id].title}
@@ -923,14 +923,14 @@ function ComebackScanContent({
           <button
             type="button"
             disabled={busy || micBusy} onClick={fillSamples}
-            className="text-[#6D28D9] hover:underline cursor-pointer"
+            className="text-[#3642C8] hover:underline cursor-pointer"
           >
             Sample answers · no XP
           </button>
           <button
             type="button"
             onClick={() => setShowDemoVideo((v) => !v)}
-            className="text-zinc-600 hover:text-[#18181B] cursor-pointer"
+            className="text-zinc-600 hover:text-[#10121B] cursor-pointer"
           >
             {showDemoVideo ? "Hide 15s Demo" : "Watch 15s Prism Demo"}
           </button>
@@ -938,9 +938,9 @@ function ComebackScanContent({
       </div>
 
       {showDemoVideo && (
-        <div className="rounded-2xl bg-[#18181B] p-3 text-white space-y-2">
+        <div className="rounded-2xl bg-[#10121B] p-3 text-white space-y-2">
           <p className="text-xs text-zinc-300">
-            Recorded 15-second live Sarvam Prism scan with sample answers (evidence of live integration).
+            Recorded live Prism scan from the original prototype. Sample answers, 15 seconds.
           </p>
           <video
             controls
@@ -956,10 +956,10 @@ function ComebackScanContent({
         {track.topics.map((topic, idx) => (
           <div key={topic.id} className="rounded-2xl border border-zinc-200 p-3.5 space-y-2">
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded-full bg-[#ECE3FF] text-[#18181B] text-[11px] font-extrabold">
+              <span className="px-2 py-0.5 rounded-full bg-[#E4EAFF] text-[#10121B] text-[11px] font-extrabold">
                 0{idx + 1}
               </span>
-              <span className="text-sm font-bold text-[#18181B]">{topic.name}</span>
+              <span className="text-sm font-bold text-[#10121B]">{topic.name}</span>
             </div>
             <p className="text-xs text-zinc-600">{topic.question}</p>
             <ScanMic label={topic.name} disabled={micBusy || busy} onBusy={setMicBusy}
@@ -970,7 +970,7 @@ function ComebackScanContent({
               value={answers[topic.id] || ""}
               onChange={(e) => setAnswers((prev) => ({ ...prev, [topic.id]: e.target.value }))}
               placeholder="Type what you recall..."
-              className="w-full rounded-xl bg-zinc-50 border border-zinc-200 p-2.5 text-sm focus:outline-none focus:border-[#18181B]"
+              className="w-full rounded-xl bg-zinc-50 border border-zinc-200 p-2.5 text-sm focus:outline-none focus:border-[#10121B]"
             />
           </div>
         ))}
@@ -988,7 +988,7 @@ function ComebackScanContent({
           <button
             type="submit"
             disabled={busy || micBusy || answeredCount !== track.topics.length || apiConfigured === false}
-            className="px-5 py-2.5 rounded-full bg-[#18181B] text-white text-xs font-bold inline-flex items-center gap-2 disabled:opacity-45 cursor-pointer"
+            className="px-5 py-2.5 rounded-full bg-[#10121B] text-white text-xs font-bold inline-flex items-center gap-2 disabled:opacity-45 cursor-pointer"
           >
             {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             {apiConfigured === false ? "Live AI required" : "Analyze with Sarvam Prism →"}
@@ -999,7 +999,7 @@ function ComebackScanContent({
       {latestResults.length > 0 && (
         <div ref={resultRef} className="pt-4 border-t border-zinc-100 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-extrabold text-[#18181B]">{sample ? "Sample · no XP" : "Your recall map"}</h3>
+            <h3 className="text-sm font-extrabold text-[#10121B]">{sample ? "Sample · no XP" : "Your recall map"}</h3>
             {elapsedMs !== null && (
               <span className="text-[11px] font-bold text-emerald-700">
                 ● Live Sarvam Prism · {(elapsedMs / 1000).toFixed(2)}s
@@ -1009,14 +1009,14 @@ function ComebackScanContent({
           {latestResults.map((r) => (
             <div key={r.id} className="rounded-2xl bg-zinc-50 border border-zinc-100 p-3.5 space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-bold text-[#18181B]">{r.name}</span>
+                <span className="text-sm font-bold text-[#10121B]">{r.name}</span>
                 <span
                   className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase ${
                     r.state === "solid"
-                      ? "bg-[#D9FA6D] text-[#18181B]"
+                      ? "bg-[#55E6DC] text-[#10121B]"
                       : r.state === "rusty"
-                        ? "bg-[#FFE2EC] text-[#9D174D]"
-                        : "bg-[#ECE3FF] text-[#5B21B6]"
+                        ? "bg-[#D4FAF5] text-[#9D174D]"
+                        : "bg-[#E4EAFF] text-[#5B21B6]"
                   }`}
                 >
                   {r.state} · {Math.round(r.confidence * 100)}% confidence
@@ -1030,7 +1030,7 @@ function ComebackScanContent({
                 <button
                   type="button"
                   onClick={() => onLaunchWarmup(r.id)}
-                  className="text-xs font-bold text-[#18181B] underline cursor-pointer"
+                  className="text-xs font-bold text-[#10121B] underline cursor-pointer"
                 >
                   Warm up: {r.warmup}
                 </button>
@@ -1059,18 +1059,18 @@ function ExamShieldContent({
     <div className="space-y-5">
       <ModalHeader
         badge="PAUSE FOR LIFE · EXAM SHIELD"
-        badgeClass="bg-[#DFEAFF] text-[#1D4ED8]"
+        badgeClass="bg-[#DBF4FF] text-[#1D4ED8]"
         title={state.examShield ? "Exam Shield is Protecting Your Streak" : "Freeze Your Streak Without Guilt"}
         subtitle="Life happens—exams, sprints, or travel won't reset your momentum."
         onClose={onClose}
       />
 
-      <div className="rounded-[22px] bg-[#DFEAFF]/65 p-4 flex items-center gap-4">
-        <div className="w-12 h-12 rounded-full bg-[#4F8BFF] text-white flex items-center justify-center shrink-0">
+      <div className="rounded-[22px] bg-[#DBF4FF]/65 p-4 flex items-center gap-4">
+        <div className="w-12 h-12 rounded-full bg-[#5865FF] text-white flex items-center justify-center shrink-0">
           <Shield className="w-6 h-6" />
         </div>
         <div>
-          <p className="text-sm font-bold text-[#18181B]">
+          <p className="text-sm font-bold text-[#10121B]">
             Current Streak: {state.streak} day{state.streak === 1 ? "" : "s"}
           </p>
           <p className="text-xs text-zinc-600 mt-0.5">
@@ -1089,7 +1089,7 @@ function ExamShieldContent({
           value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder="e.g. Semester exams until Friday"
-          className="w-full rounded-2xl border border-zinc-200 px-4 py-2.5 text-sm focus:outline-none focus:border-[#4F8BFF]"
+          className="w-full rounded-2xl border border-zinc-200 px-4 py-2.5 text-sm focus:outline-none focus:border-[#5865FF]"
         />
       </label>
 
@@ -1108,7 +1108,7 @@ function ExamShieldContent({
             onClose();
           }}
           className={`px-5 py-2.5 rounded-full text-xs font-bold text-white cursor-pointer ${
-            state.examShield ? "bg-[#18181B]" : "bg-[#4F8BFF]"
+            state.examShield ? "bg-[#10121B]" : "bg-[#5865FF]"
           }`}
         >
           {state.examShield ? "Resume Active Streak" : "Activate Exam Shield"}
@@ -1147,7 +1147,7 @@ function ProfileAndSquadContent({
     catch(error){setReportError(error instanceof Error?error.message:"Unable to generate report.");}finally{setReportBusy(false);}
   }
   const badges = [
-    { name: "First Spark", desc: "Clear your first quest", won: state.wins.length > 0 },
+    { name: "First Move", desc: "Clear your first quest", won: state.wins.length > 0 },
     { name: "DSA Explorer", desc: "Clear all 3 DSA topics", won: ["traversal", "bst", "graphs"].every((id) => state.wins.includes(id)) },
     { name: "German Voice", desc: "Clear all 3 German topics", won: ["greetings", "introductions", "numbers"].every((id) => state.wins.includes(id)) },
     { name: "Prism Calibrated", desc: "Complete a live Sarvam Prism scan", won: state.scans > 0 },
@@ -1158,7 +1158,7 @@ function ProfileAndSquadContent({
     <div className="space-y-5">
       <ModalHeader
         badge={tab === "squad" ? "SQUAD & SYNC ROADMAP" : tab === "alerts" ? "COMEBACK ALERTS" : "LEARNER PROFILE"}
-        badgeClass="bg-[#FFE2EC] text-[#9D174D]"
+        badgeClass="bg-[#D4FAF5] text-[#9D174D]"
         title={tab === "squad" ? "Local Mode & Squad Preview" : "Your progress"}
         subtitle={
           tab === "squad"
@@ -1170,7 +1170,7 @@ function ProfileAndSquadContent({
 
       <div className="rounded-2xl bg-zinc-50 border border-zinc-100 p-4 flex items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-bold text-[#18181B]">
+          <p className="text-sm font-bold text-[#10121B]">
             {state.demoShowcase ? "Sample Showcase Active" : "Live Browser Progress Active"}
           </p>
           <p className="text-xs text-zinc-500">
@@ -1182,31 +1182,31 @@ function ProfileAndSquadContent({
         <button
           type="button"
           onClick={onToggleDemoShowcase}
-          className="px-4 py-2 rounded-full bg-[#18181B] text-white text-xs font-bold shrink-0 cursor-pointer"
+          className="px-4 py-2 rounded-full bg-[#10121B] text-white text-xs font-bold shrink-0 cursor-pointer"
         >
           {state.demoShowcase ? "Show my progress" : "Preview Demo Stats"}
         </button>
       </div>
 
-        {tab === "profile" && <section className="rounded-2xl bg-[#ECE3FF] p-4 space-y-3"><h3 className="font-extrabold">Weekly Voice Report</h3><p className="text-xs text-zinc-600">Last seven days of recorded local activity (excluding sample scans). Tracking begins with this upgrade.</p><div className="grid grid-cols-3 gap-2 text-center"><div><strong>{week.activeDays}</strong><p className="text-xs">Active days</p></div><div><strong>{week.quests}</strong><p className="text-xs">Practices</p></div><div><strong>{week.scans}</strong><p className="text-xs">Recall scans</p></div></div><button type="button" onClick={generateReport} disabled={reportBusy || apiConfigured !== true || !!report} className="bg-[#18181B] text-white px-4 py-2 rounded-full text-xs font-bold disabled:opacity-45">{reportBusy?"Generating…":report?"Report ready":"Listen to weekly recap"}</button>{reportError&&<p role="alert" className="text-xs text-rose-700">{reportError}</p>}{report&&reportUrl&&<div className="space-y-2"><audio controls className="w-full" src={reportUrl}/><a href={reportUrl} download="habitforge-weekly-report.wav" className="text-xs font-bold underline">Download audio</a><p className="text-xs">{report.text}</p></div>}</section>}
+        {tab === "profile" && <section className="rounded-2xl bg-[#E4EAFF] p-4 space-y-3"><h3 className="font-extrabold">Weekly Voice Report</h3><p className="text-xs text-zinc-600">Last seven days of recorded local activity (excluding sample scans). Tracking begins with this upgrade.</p><div className="grid grid-cols-3 gap-2 text-center"><div><strong>{week.activeDays}</strong><p className="text-xs">Active days</p></div><div><strong>{week.quests}</strong><p className="text-xs">Practices</p></div><div><strong>{week.scans}</strong><p className="text-xs">Recall scans</p></div></div><button type="button" onClick={generateReport} disabled={reportBusy || apiConfigured !== true || !!report} className="bg-[#10121B] text-white px-4 py-2 rounded-full text-xs font-bold disabled:opacity-45">{reportBusy?"Generating…":report?"Report ready":"Listen to weekly recap"}</button>{reportError&&<p role="alert" className="text-xs text-rose-700">{reportError}</p>}{report&&reportUrl&&<div className="space-y-2"><audio controls className="w-full" src={reportUrl}/><a href={reportUrl} download="kairo-weekly-report.wav" className="text-xs font-bold underline">Download audio</a><p className="text-xs">{report.text}</p></div>}</section>}
         <div className="space-y-2">
         {badges.map((b) => (
           <div
             key={b.name}
             className={`rounded-2xl p-3.5 border flex items-center justify-between gap-3 ${
-              b.won ? "bg-[#D9FA6D]/35 border-[#9CE840]" : "bg-white border-zinc-100 opacity-70"
+              b.won ? "bg-[#55E6DC]/35 border-[#39CBBF]" : "bg-white border-zinc-100 opacity-70"
             }`}
           >
             <div className="flex items-center gap-3">
-              <div className={`w-9 h-9 rounded-full flex items-center justify-center ${b.won ? "bg-[#18181B] text-[#D9FA6D]" : "bg-zinc-100 text-zinc-400"}`}>
+              <div className={`w-9 h-9 rounded-full flex items-center justify-center ${b.won ? "bg-[#10121B] text-[#55E6DC]" : "bg-zinc-100 text-zinc-400"}`}>
                 <Award className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-sm font-bold text-[#18181B]">{b.name}</p>
+                <p className="text-sm font-bold text-[#10121B]">{b.name}</p>
                 <p className="text-xs text-zinc-500">{b.desc}</p>
               </div>
             </div>
-            <span className="text-xs font-bold text-[#18181B]">{b.won ? "Unlocked" : "Locked"}</span>
+            <span className="text-xs font-bold text-[#10121B]">{b.won ? "Unlocked" : "Locked"}</span>
           </div>
         ))}
       </div>

@@ -260,11 +260,13 @@ test("built Next.js app serves dashboard, /api/status, /api/tracks, and blocks c
     const homeRes = await fetch(base);
     assert.equal(homeRes.status, 200);
     const html = await homeRes.text();
-    assert.ok(html.includes("HabitForge"));
+    assert.ok(html.includes("Kairo | The right moment is now"));
+    assert.ok(!html.includes(">HabitForge<"));
+    assert.ok(html.includes("Kairo Rewind"));
     assert.ok(html.includes("Add activity"));
     assert.ok(html.includes("Practise skills"));
-    assert.ok(html.includes('aria-label="Replay flame animation"'));
-    assert.ok(html.includes("Two-minute rescue"));
+    assert.ok(html.includes('aria-label="Replay Kairo orbit"'));
+    assert.ok(html.includes("Kairo Rescue"));
     const styles = await readFile("src/app/globals.css", "utf8");
     assert.match(styles, /prefers-reduced-motion: reduce/);
     assert.ok(!html.includes('placeholder="Access code"'));

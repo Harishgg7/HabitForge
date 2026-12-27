@@ -47,12 +47,12 @@ export function NotesPractice({live,onClose}:{live:boolean;onClose:()=>void}) {
       {text && !cards.length && <p>Try a longer sentence or use the format “Term: Definition”.</p>}
       <button className={button} disabled={busy || !cards.length} onClick={()=>setIndex(0)}>Practise {cards.length || ""} {cards.length===1?"card":"cards"} →</button>
     </> : <>
-      {card ? <div className="p-6 rounded-3xl bg-[#ECE3FF] space-y-4 break-words">
+      {card ? <div className="p-6 rounded-3xl bg-[#E4EAFF] space-y-4 break-words">
         <p>Card {index+1} of {cards.length} · Recall the answer out loud</p>
         <h3 className="text-lg font-bold">{card.prompt}</h3>
         {shown && <p className="bg-white rounded-2xl p-4">{card.answer}</p>}
         <button className={button} onClick={()=>{if(shown)setIndex(index+1); setShown(!shown);}}>{shown ? index+1===cards.length?"Finish":"Next card" : "Reveal answer"}</button>
-      </div> : <p role="status" className="bg-[#D9FA6D] rounded-2xl p-4 font-bold">You reviewed all {cards.length} cards!</p>}
+      </div> : <p role="status" className="bg-[#55E6DC] rounded-2xl p-4 font-bold">You reviewed all {cards.length} cards!</p>}
       <button className="underline" onClick={()=>{setIndex(-1);setShown(false);}}>Back to notes</button>
     </>}
   </section>;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101122">
-<title>HabitForge · Quest map</title>
+<title>Kairo · Quest map</title>
 <style>:root{
  color-scheme:dark;--bg:#101120;--panel:#1b1c32;--line:#32334c;--soft:#aaaecb;--gold:#ffcd65;--purple:#b699ff;--text:#f7f6ff;
  font:15px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg)
@@ -216,10 +216,10 @@ dialog .violet svg{width:18px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 </style>
-</head>
+<style>:root{--gold:#55E6DC;--purple:#91A0FF;--bg:#10121B;--panel:#182138}.brand svg{flex:none}</style></head>
 <body>
 <header><div class="wrap head">
-<a class="brand" id="brand" href="#home"><canvas data-art="flame" width="24" height="24"></canvas>Habit<span>Forge</span></a>
+<a class="brand" id="brand" href="#home"><svg viewBox="0 0 32 32" width="32" height="32" style="margin-right:8px" aria-hidden="true"><path d="M27 9a12.5 12.5 0 1 1-10-5.45" stroke="#7382FF" stroke-width="3.2" stroke-linecap="round" fill="none"/><path d="M9 22 22 9m-8 0h8v8" fill="none" stroke="#55E6DC" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Kai<span>ro</span></a>
 <nav aria-label="Main">
 <button class="selected" id="homeNav"><span data-symbol="map"></span>Quest map</button>
 <button id="scanNav"><span data-symbol="wave"></span>Memory scan</button>
@@ -594,7 +594,7 @@ function focusScan(show){
  $('scan').hidden=!show;
  $('dashboard').hidden=show;
  $('pageTitle').textContent=show?'Memory scan':'Quest map';
- document.title='HabitForge · '+$('pageTitle').textContent;
+ document.title='Kairo · '+$('pageTitle').textContent;
  $('error').hidden=true;
  $('homeNav').classList.toggle('selected',!show);
  $('scanNav').classList.toggle('selected',show);
@@ -693,9 +693,9 @@ try{
 if(demo && tracks.dsa){
   document.body.classList.add("demo");
   const start=el("button","primary","Record 15s demo");
-  const info=el("span","demo-info","Share this HabitForge tab only. The sample scan runs automatically.");
+  const info=el("span","demo-info","Share this Kairo tab only. The sample scan runs automatically.");
   const tools=el("div","demo-tools");
-  const back=el("a","brand","HabitForge");back.href="/";tools.append(back,info,start);
+  const back=el("a","brand","Kairo");back.href="/";tools.append(back,info,start);
   document.querySelector(".head").replaceChildren(tools);$("demoTools").hidden=true;
   fillSamples();
   const handle=crypto.randomUUID();
@@ -708,7 +708,7 @@ if(demo && tracks.dsa){
       if(!navigator.mediaDevices?.getDisplayMedia)throw Error("Open this page in desktop Chrome or Edge.");
       capture=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:"browser"},audio:false,preferCurrentTab:true});
       const track=capture.getVideoTracks()[0];
-      if(track.getSettings().displaySurface!=="browser" || (track.getCaptureHandle && track.getCaptureHandle()?.handle!==handle))throw Error("Choose the HabitForge browser tab only.");
+      if(track.getSettings().displaySurface!=="browser" || (track.getCaptureHandle && track.getCaptureHandle()?.handle!==handle))throw Error("Choose the Kairo browser tab only.");
       const mime=["video/webm;codecs=vp8","video/webm","video/mp4"].find(t=>MediaRecorder.isTypeSupported(t));
       const video=new MediaRecorder(capture,mime?{mimeType:mime,videoBitsPerSecond:5000000}:undefined);
       const parts=[];
@@ -721,7 +721,7 @@ if(demo && tracks.dsa){
           info.textContent="Recording skipped. Check the scan result and retry.";return;
         }
         const link=el("a","subtle","Save recording");
-        link.download="HabitForge-Prism-"+Date.now()+(video.mimeType.includes("mp4")?".mp4":".webm");
+        link.download="Kairo-Prism-"+Date.now()+(video.mimeType.includes("mp4")?".mp4":".webm");
         link.href=URL.createObjectURL(new Blob(parts,{type:video.mimeType}));
         info.replaceChildren(link);link.click();
       };

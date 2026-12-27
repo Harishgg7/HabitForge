@@ -1,8 +1,8 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title HabitForge - Local server
-echo Keep this window open while using HabitForge.
+title Kairo - Local server
+echo Keep this window open while using Kairo.
 if exist "%ProgramFiles%\nodejs\node.exe" (
   "%ProgramFiles%\nodejs\node.exe" launch.mjs
 ) else (

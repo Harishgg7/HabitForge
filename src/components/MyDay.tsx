@@ -2,8 +2,8 @@
 
 import {useEffect,useState, type ReactNode} from "react";
 import {ArrowRight, Check, ChevronLeft, ChevronRight, Pencil, Play, Plus, Sparkles, Timer} from "lucide-react";
-import {BrandFlameLogo} from "./PastelIcons";
-import {ForgeOrbit} from "./PracticeStart";
+import {KairoMark} from "./PastelIcons";
+import {KairoOrbit} from "./PracticeStart";
 import {ScanMic} from "./ScanMic";
 import {fitDay,dateKey,shift,dayEntries,put,elapsed,settle,summary,insight,rescue,conflicts,emptyJournal,
   type Journal,type Entry,type Plan} from "@/lib/day";
@@ -134,11 +134,11 @@ export function MyDay({live,access,onSkills,onProgress}:{live:boolean;access:Rea
   const editingExisting=items.some(x=>x.id===edit?.id);
   return <main className="my-day">
     <header className="day-top">
-      <div className="day-bar"><strong className="flex gap-2 items-center text-lg"><BrandFlameLogo/>HabitForge</strong>
+      <div className="day-bar"><strong className="flex gap-2 items-center text-lg kairo-wordmark"><KairoMark/>Kairo</strong>
         <nav className="flex gap-1"><button disabled={!!busy||!!edit} onClick={onSkills}>Practise skills</button><button disabled={!!busy||!!edit} onClick={onProgress}>Progress</button></nav>
       </div>
-      <div className="day-bar mt-7">
-        <div className="relative day-title"><h1 className="text-4xl sm:text-5xl tracking-tight font-extrabold">My <span className="text-[#d9fa6d]">day.</span></h1><ForgeOrbit/></div>
+      <div className="kairo-intro">
+        <div className="relative day-title"><div className="kairo-eyebrow">Kairo Pulse</div><h1 className="text-4xl sm:text-5xl tracking-tight font-extrabold">My <span className="text-[#55e6dc]">day.</span></h1><p>The right moment is now.</p></div><KairoOrbit/>
         <div className="flex items-center gap-1">
           <button aria-label="Previous day" disabled={!ready||!!busy||!!edit} onClick={()=>move(shift(date,-1))}><ChevronLeft size={18}/></button>
           <button disabled={!ready||!!busy||!!edit} title="Go to today" onClick={()=>move(today)}>{date?new Date(date+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}):"Today"}</button>
@@ -166,7 +166,7 @@ export function MyDay({live,access,onSkills,onProgress}:{live:boolean;access:Rea
           <div className="my-3">
             {!fit.length?<button className="soft" onClick={suggest}>Find time for unscheduled activities</button>:
             <div className="day-box soft">
-              <h3>Available slots</h3>
+              <h3>Kairo Shift · Available slots</h3>
               {fit.map(x=><p key={x.id}>{x.time} · {x.title} · {x.minutes} min</p>)}
               <p>Only these activities will change. Existing time slots stay fixed.</p>
               <div><button className="ink" onClick={()=>set(fit.reduce(put,journal))}>Apply times</button>
@@ -174,7 +174,7 @@ export function MyDay({live,access,onSkills,onProgress}:{live:boolean;access:Rea
             </div>}
           </div>}
         {planning&&<div className="day-box violet">
-          <h3>Plan with Sarvam</h3>
+          <h3>Kairo Shift · Plan with Sarvam</h3>
           <p>Only your brief and energy level go to the planner. Include fixed commitments and when you’re free. Speaking sends audio for transcription.</p>
           <textarea aria-label="Planning brief" disabled={!!busy} placeholder="College from 9 to 4, then a walk and 30 minutes of coding" maxLength={1200} value={brief} onChange={e=>{describe(e.target.value);preview([]);}}/>
           <div className="flex flex-wrap gap-2"><ScanMic label="day plan" prompt="Speak my plans" disabled={!!busy} onBusy={b=>wait(b?"mic":"")} onText={t=>{describe(t.slice(0,1200));preview([]);}}/>
@@ -201,7 +201,7 @@ export function MyDay({live,access,onSkills,onProgress}:{live:boolean;access:Rea
           </div>
         </form>}
         {!items.length&&!edit&&!planning&&<div className="day-empty">
-          <h3>Start with one small thing.</h3>
+          <h3>What’s your first move?</h3>
           <p>Pick a starting point or add your own. Set planned minutes to zero to log unplanned time.</p>
           <div className="flex flex-wrap gap-2 mt-4">{["Take a walk","Work on a project","Read a book"].map(title=>
             <button key={title} disabled={!ready} onClick={()=>editItem(makeEntry({...blank,title},date))}>+ {title}</button>)}</div>
@@ -234,7 +234,7 @@ export function MyDay({live,access,onSkills,onProgress}:{live:boolean;access:Rea
       </section>
       <aside className="space-y-4 min-w-0">
         <section id="rescue" className="day-box lime">
-          <div className="day-bar"><h2 className="flex gap-2 items-center"><Timer size={20}/>{active?"Focus session":"Two-minute rescue"}</h2></div>
+          <div className="day-bar"><h2 className="flex gap-2 items-center"><Timer size={20}/>{active?"Kairo Flow":"Kairo Rescue"}</h2></div>
           {timer&&active?<><h3>{active.title}</h3>
             <div className="text-5xl tabular-nums font-extrabold">{String(Math.floor(left/60)).padStart(2,"0")}:{String(left%60).padStart(2,"0")}</div>
             <p>{timer.started===null?"Paused":"Time is logged automatically. Mark the activity done when you finish."}</p>
@@ -257,8 +257,8 @@ export function MyDay({live,access,onSkills,onProgress}:{live:boolean;access:Rea
             <button disabled={!!edit||!!busy||!ready} className="ink" onClick={()=>{editItem(makeEntry({...blank,minutes:2},date));window.scrollTo(0,0);}}>Add a two-minute task</button></>}
         </section>
         <section className="day-box violet">
-          <h2>Daily check-in</h2>
-          <p>How’s your energy?</p>
+          <h2>Kairo Rewind</h2>
+          <p>Daily check-in · How’s your energy?</p>
           <div className="flex gap-1">{["Low","Steady","High"].map(x=><button key={x} disabled={!ready||!!busy} aria-pressed={checkin.energy===x} className={checkin.energy===x?"ink":"soft"} onClick={()=>{updateCheckin({energy:x});preview([]);}}>{x}</button>)}</div>
           <textarea aria-label="Private day reflection" disabled={!ready} placeholder="What helped? What got in the way?" maxLength={1000} value={checkin.note} onChange={e=>updateCheckin({note:e.target.value})}/>
           <p>{total.done} completed · {total.skipped} skipped · {open.length} open</p>
@@ -271,12 +271,12 @@ export function MyDay({live,access,onSkills,onProgress}:{live:boolean;access:Rea
           </div>:!live&&<p>Judge access unlocks voice logging, AI planning and spoken recaps.</p>}
         </section>
         <section className="day-box soft">
-          <h3>Last 7 days</h3>
+          <h3>Kairo Pulse · Last 7 days</h3>
           <div className="grid grid-cols-7 gap-1">{Array.from({length:7},(_,i)=>{
             const day=shift(date,i-6);
             const stats=summary(dayEntries(journal,day));
             return <div className="text-center text-xs" key={day}><small>{day.slice(-2)}</small>
-              <div className="mt-1 py-2 rounded-lg" style={{background:stats.count?"rgba(145,101,234,"+(.1+.5*stats.done/stats.count)+")":"white"}}>{stats.count?stats.done+"/"+stats.count:"–"}</div></div>;
+              <div className="mt-1 py-2 rounded-lg" style={{background:stats.count?"rgba(88,101,255,"+(.1+.5*stats.done/stats.count)+")":"#29334e"}}>{stats.count?stats.done+"/"+stats.count:"–"}</div></div>;
           })}</div>
           <p>{insight(journal,date)}</p>
         </section>

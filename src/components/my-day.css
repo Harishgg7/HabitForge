@@ -2,10 +2,10 @@
   max-width:1080px; margin:auto; background:#fff; border-radius:32px; overflow:hidden;
   box-shadow:0 24px 70px #251c461a; font-size:14px;
 }
-.day-top { background:radial-gradient(ellipse at 12% 40%,#38304b,transparent 48%),#1e1e22; color:white; padding:26px 34px 30px; }
+.day-top { background:radial-gradient(ellipse at 12% 40%,#20327a,transparent 48%),#10121b; color:white; padding:26px 34px 30px; }
 .day-bar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
 .day-title { width:285px; }
-.day-title .forge-orbit { width:31%; top:50%; translate:0 -50%; }
+
 .my-day button:not(.forge-orbit) {
   display:inline-flex; align-items:center; justify-content:center; gap:6px; font-size:12px; line-height:1.35;
   font-weight:700; padding:10px 14px; border-radius:30px; transition:transform .18s,box-shadow .18s;
@@ -16,36 +16,36 @@
 @media (hover:hover) {
   .my-day button:enabled:hover:not(.forge-orbit) { transform:translateY(-2px);box-shadow:0 3px 12px #251c4626,inset 0 0 0 1px #9186a87a; }
 }
-.my-day :focus-visible { outline:3px solid #8b5cf6;outline-offset:2px; }
+.my-day :focus-visible { outline:3px solid #5865ff;outline-offset:2px; }
 .day-top button:not(.forge-orbit) { background:#ffffff12; }
 .day-stats { display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:18px;margin-top:26px; }
 .day-stats>div {padding-left:22px;border-left:1px solid #ffffff26; }
 .day-stats>div:first-child {padding:0;border:0}
-.my-day small {font-size:12px;font-weight:600;color:#625e70}
+.my-day small {font-size:12px;font-weight:600;color:#505c76}
 .day-top small {color:#d6d4de}
 .day-stats b {display:block;font-size:24px;letter-spacing:-.04em;margin:3px 0;font-variant-numeric:tabular-nums;}
-.my-day progress { width:100%;display:block;height:5px; border:0; border-radius:10px;overflow:hidden; margin-top:8px;accent-color:#9067e7; }
+.my-day progress { width:100%;display:block;height:5px; border:0; border-radius:10px;overflow:hidden; margin-top:8px;accent-color:#5865ff; }
 .my-day progress::-webkit-progress-bar {background:#eae6f2}
-.my-day progress::-webkit-progress-value {background:#9067e7;transition:width .35s}
+.my-day progress::-webkit-progress-value {background:#5865ff;transition:width .35s}
 .day-top progress::-webkit-progress-bar {background:#ffffff24}
-.day-top progress::-webkit-progress-value {background:#d9fa6d}
+.day-top progress::-webkit-progress-value {background:#55e6dc}
 .day-grid {display:grid;grid-template-columns:minmax(0,1.55fr) minmax(315px,1fr); gap:28px;padding:28px 34px;align-items:start;}
 .my-day h2 {font-size:20px;letter-spacing:-.04em;font-weight:800}
 .my-day h3 {font-size:16px;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere}
-.my-day p {font-size:13px;line-height:1.6;color:#494653;overflow-wrap:anywhere}
-.my-day .soft {background:#f5f4f9;color:#24212e}
-.my-day .ink {background:#1e1e22;color:white}
-.my-day .violet {background:#eee7ff}
-.my-day .lime {background:#d9fa6d}
+.my-day p {font-size:13px;line-height:1.6;color:#394964;overflow-wrap:anywhere}
+.my-day .soft {background:#eff4ff;color:#24212e}
+.my-day .ink {background:#10121b;color:white}
+.my-day .violet {background:#e5edff}
+.my-day .lime {background:#55e6dc}
 .day-box {padding:20px;border-radius:24px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;justify-items:stretch}
 .day-box>button {justify-self:start}
 .day-list>.day-box {margin:18px 0}
-.day-empty {margin:22px 0 8px;border:1px dashed #c7b9e5;background:linear-gradient(135deg,#f9f6ff,#eff4ff);border-radius:24px;padding:32px 24px;}
+.day-empty {margin:22px 0 8px;border:1px dashed #acbfff;background:linear-gradient(135deg,#edf5ff,#eaefff);border-radius:24px;padding:32px 24px;}
 .day-empty p {margin-top:6px;max-width:380px}
 .day-empty button {background:white;box-shadow:0 2px 6px #251c460b}
 .day-item {display:flex;align-items:flex-start;gap:14px;border-bottom:1px solid #edeaf2;padding:20px 0;}
 .my-day button.day-check {flex:none;width:25px;height:25px;padding:0;border:2px solid #c4bdcf;margin-top:3px;border-radius:9px}
-.my-day .day-check.checked {background:#d9fa6d;border-color:#a5cc3c}
+.my-day .day-check.checked {background:#55e6dc;border-color:#43c3bd}
 .day-fields {display:grid;gap:8px;grid-template-columns:1.25fr 1fr 1fr}
 .day-box label {font-weight:700;font-size:12px;min-width:0}
 .day-box :is(input:not([type=checkbox]),textarea,select) {
@@ -72,10 +72,57 @@
   .day-top .day-bar {gap:6px}
   .day-top .day-bar:first-child strong {font-size:15px;gap:4px}
   .day-title {width:100%;margin:8px 0}
-  .day-title .forge-orbit {width:86px}
+
   .day-stats {margin-top:16px}
   .day-empty,.day-box {padding:16px}
   .day-fields {grid-template-columns:1fr 1fr}
   .day-fields label:first-child {grid-column:1/-1}
   .day-box :is(input:not([type=checkbox]),textarea,select) {font-size:16px}
+}
+
+.my-day {background:#101522;color:#f3f6ff;border:1px solid #ffffff16;box-shadow:0 32px 90px #05071066;}
+.day-top {
+  background:radial-gradient(ellipse at 78% 40%,#21378c80,transparent 50%),
+    linear-gradient(115deg,#10121b,#151d34);
+  border-bottom:1px solid #ffffff12;
+}
+.kairo-wordmark {font-size:24px;font-weight:800;letter-spacing:-.05em;}
+.kairo-intro {position:relative;margin:30px 0 20px;}
+.kairo-intro .forge-orbit {width:min(33%,268px);right:4%;top:50%;translate:0 -50%;}
+.kairo-eyebrow {font-size:11px;text-transform:uppercase;letter-spacing:.19em;font-weight:800;color:#55e6dc;margin-bottom:8px}
+.my-day .day-title p {color:#bac6e4;font-size:15px;margin:8px 0 14px}
+.day-stats {padding:17px 22px;border-radius:20px;background:#090f2080;border:1px solid #ffffff15}
+.my-day small,.my-day p {color:#b0bfda}
+.my-day .ink {background:#4754eb;color:#fff}
+.my-day .soft,.my-day .violet,.day-empty {background:#192239;color:#eff5ff;border:1px solid #ffffff13}
+.my-day .lime {background:linear-gradient(125deg,#75f3df,#55d8eb);color:#071429;}
+.my-day .lime p {color:#133551}
+.my-day .lime .ink {background:#101727}
+.my-day .lime button:not(.ink,.soft) {color:#101727}
+.day-box :is(input:not([type=checkbox]),textarea,select) {color:#101727;background:#f5f8ff;}
+.day-box :is(input,textarea)::placeholder {color:#596780;}
+.my-day .day-empty {background:linear-gradient(125deg,#1a2643,#171e32);padding:30px 22px}
+.day-empty h3 {font-size:21px;letter-spacing:-.04em}
+.day-empty button {background:#273658;color:#dbe6ff}
+.day-item {border-color:#ffffff1f}
+.day-item .day-check.checked {color:#10121b}
+.day-item h3.line-through {color:#98a9c8}
+.my-day .day-error,.my-day details section {color:#10121b}
+.my-day details section p {color:#384665}
+.my-day details section button {color:#fff}
+.my-day details summary {color:#a4b8ed}
+.my-day .day-top small {color:#c5d3f1}
+.my-day .day-list button:not(.day-check,.ink,.soft):enabled:hover {background:#293c66}
+.my-day .day-list button.day-check.checked {background:#55e6dc}
+.my-day .day-list progress::-webkit-progress-bar {background:#303d59}
+@media(max-width:639px){
+  .my-day {border:0}
+  .my-day .day-title {width:64%}
+  .my-day .day-title p {font-size:13px}
+  .kairo-intro {margin:22px 0 12px}
+  .kairo-intro .forge-orbit {width:36%;right:0;top:38%}
+  .day-stats {padding:13px 10px}
+  .day-stats small {font-size:10px}
+  .day-stats b {font-size:16px}
+  .day-top .day-bar:first-child .kairo-wordmark {font-size:21px}
 }

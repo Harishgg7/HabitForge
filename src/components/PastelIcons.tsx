@@ -2,27 +2,24 @@
 
 import React from "react";
 
-export function BrandFlameLogo({ className = "w-7 h-7" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id="hfBrand" x1="6" y1="4" x2="26" y2="28" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#DDD6FE" />
-          <stop offset="55%" stopColor="#A78BFA" />
-          <stop offset="100%" stopColor="#7C3AED" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M17.4 3.2c.4 3.9-2.2 6.2-4.6 8.3-2.5 2.1-4.8 4.4-4.8 8.3 0 4.9 3.7 8.9 8.4 8.9 4.8 0 8.6-3.8 8.6-8.6 0-3.4-1.7-6.4-4.1-8.5-.4 2.1-1.7 3.2-2.9 3.6.7-2.7.5-7.4-.6-12Z"
-        fill="url(#hfBrand)"
-      />
-      <path
-        d="M16.2 15.2c-2.2 1.8-3.4 3.7-3.4 6 0 2.2 1.7 4 3.8 4 2.2 0 3.8-1.7 3.8-3.9 0-2.1-1.4-4.1-4.2-6.1Z"
-        fill="#F5F3FF"
-        fillOpacity="0.88"
-      />
-    </svg>
-  );
+export function KairoMark({ className = "w-8 h-8" }: { className?: string }) {
+  return <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+    <path d="M27 9a12.5 12.5 0 1 1-10-5.45" stroke="#7382FF" strokeWidth="3.2" strokeLinecap="round" fill="none"/><path d="M9 22 22 9m-8 0h8v8" fill="none" stroke="#55E6DC" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>;
+}
+
+export function KairoCore() {
+  return <svg viewBox="0 0 120 120" className="forge-fire" aria-hidden="true">
+    <defs>
+      <radialGradient id="kairoCore" cx="34%" cy="22%" r="80%">
+        <stop stopColor="#E8FFFF"/><stop offset=".16" stopColor="#55E6DC"/>
+        <stop offset=".58" stopColor="#5865FF"/><stop offset=".9" stopColor="#232B89"/><stop offset="1" stopColor="#688BFF"/>
+      </radialGradient>
+    </defs>
+    <circle cx="60" cy="60" r="55" fill="none" stroke="#83BFFF" strokeWidth="2" strokeDasharray="1 6.2"/>
+    <circle cx="60" cy="60" r="46" fill="url(#kairoCore)" stroke="#B8F6FF"/>
+    <path d="M39 77 77 39M51 39h26v26" fill="none" stroke="white" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>;
 }
 
 export function GlossyFlameIcon({ className = "w-11 h-11" }: { className?: string }) {
@@ -30,9 +27,9 @@ export function GlossyFlameIcon({ className = "w-11 h-11" }: { className?: strin
     <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
       <defs>
         <linearGradient id="pinkFlame" x1="12" y1="6" x2="36" y2="42" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FF9AD0" />
-          <stop offset="55%" stopColor="#EC4899" />
-          <stop offset="100%" stopColor="#BE185D" />
+          <stop offset="0%" stopColor="#94F9EC" />
+          <stop offset="55%" stopColor="#2ECAC4" />
+          <stop offset="100%" stopColor="#3352DF" />
         </linearGradient>
       </defs>
       <path
@@ -41,7 +38,7 @@ export function GlossyFlameIcon({ className = "w-11 h-11" }: { className?: strin
       />
       <path
         d="M24 23.5c-3 2.5-4.8 5.2-4.8 8.3 0 3.1 2.4 5.7 5.3 5.7 3 0 5.3-2.4 5.3-5.5 0-3-1.9-5.8-5.8-8.5Z"
-        fill="#FFD5EB"
+        fill="#CFFAFF"
         fillOpacity="0.9"
       />
     </svg>
@@ -70,7 +67,7 @@ export function GlossyTreeIcon({ className = "w-12 h-12" }: { className?: string
   return (
     <svg viewBox="0 0 56 56" fill="none" className={className} aria-hidden="true">
       <path d="M28 16L17 31M28 16L39 31M17 31L11 43M17 31L23 43M39 31L33 43M39 31L45 43" stroke="#6366F1" strokeWidth="3.5" strokeLinecap="round" />
-      <circle cx="28" cy="14" r="6" fill="#A78BFA" />
+      <circle cx="28" cy="14" r="6" fill="#7382FF" />
       <circle cx="26.5" cy="12.5" r="2" fill="#EDE9FE" />
       <circle cx="17" cy="30" r="5.5" fill="#818CF8" />
       <circle cx="39" cy="30" r="5.5" fill="#818CF8" />
@@ -120,10 +117,10 @@ export function CircularProgressRing({
   value,
   size = 44,
   strokeWidth = 5,
-  color = "#9CE840",
+  color = "#39CBBF",
   trackColor = "rgba(24,24,27,0.09)",
   label,
-  textClassName = "text-[11px] font-bold text-[#18181B]",
+  textClassName = "text-[11px] font-bold text-[#10121B]",
 }: {
   value: number;
   size?: number;
@@ -189,9 +186,9 @@ export function SegmentedActivityRing({
   const total = Math.max(1, focusedPct + comebackPct + shieldedPct);
 
   const segments = [
-    { pct: focusedPct / total, color: "#D9FA6D" },
-    { pct: comebackPct / total, color: "#E84C9A" },
-    { pct: shieldedPct / total, color: "#A78BFA" },
+    { pct: focusedPct / total, color: "#55E6DC" },
+    { pct: comebackPct / total, color: "#267ACC" },
+    { pct: shieldedPct / total, color: "#7382FF" },
   ].filter((s) => s.pct > 0.01);
 
   let cumulative = 0;

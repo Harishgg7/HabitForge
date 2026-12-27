@@ -166,7 +166,7 @@ export function HabitForgeDashboard() {
     setState((prev) => applyPrismResults({...prev, activeTrack:track, demoShowcase:false}, results, false));
   }
 
-  const judgeAccess = access?.accessRequired && !access.authorized && <details className="mt-4"><summary className="text-xs font-bold cursor-pointer text-zinc-600 py-2">Judge access · Unlock live AI</summary><section className="max-w-[1260px] mx-auto mb-3 p-4 rounded-2xl bg-white border border-zinc-200 flex flex-wrap gap-3 items-center justify-between"><div><h2 className="font-bold text-sm">Try live Sarvam AI</h2><p className="text-xs text-zinc-600">{access.accessReady ? "Enter the judge demo code. Local practice is available without it." : "Live judge access is being configured. Local practice remains available."}</p></div>{access.accessReady && <form onSubmit={unlock} className="flex flex-wrap items-center gap-2"><input type="password" aria-label="Judge access code" autoComplete="off" maxLength={256} value={code} onChange={e=>setCode(e.target.value)} className="min-w-0 max-w-full border rounded-xl px-3 py-2 text-sm" placeholder="Access code"/><button type="submit" disabled={unlocking || !code} className="bg-[#18181B] text-white rounded-full px-4 py-2 text-xs font-bold disabled:opacity-50">{unlocking ? "Unlocking…" : "Unlock"}</button>{accessError && <p role="alert" className="text-xs text-rose-700">{accessError}</p>}</form>}</section></details>;
+  const judgeAccess = access?.accessRequired && !access.authorized && <details className="mt-4"><summary className="text-xs font-bold cursor-pointer text-zinc-600 py-2">Judge access · Unlock live AI</summary><section className="max-w-[1260px] mx-auto mb-3 p-4 rounded-2xl bg-white border border-zinc-200 flex flex-wrap gap-3 items-center justify-between"><div><h2 className="font-bold text-sm">Try live Sarvam AI</h2><p className="text-xs text-zinc-600">{access.accessReady ? "Enter the judge demo code. Local practice is available without it." : "Live judge access is being configured. Local practice remains available."}</p></div>{access.accessReady && <form onSubmit={unlock} className="flex flex-wrap items-center gap-2"><input type="password" aria-label="Judge access code" autoComplete="off" maxLength={256} value={code} onChange={e=>setCode(e.target.value)} className="min-w-0 max-w-full border rounded-xl px-3 py-2 text-sm" placeholder="Access code"/><button type="submit" disabled={unlocking || !code} className="bg-[#10121B] text-white rounded-full px-4 py-2 text-xs font-bold disabled:opacity-50">{unlocking ? "Unlocking…" : "Unlock"}</button>{accessError && <p role="alert" className="text-xs text-rose-700">{accessError}</p>}</form>}</section></details>;
   return (
     <div className="min-h-dvh py-0 sm:py-6 md:py-8 px-0 sm:px-4 md:px-6 pb-24 lg:pb-8">
       {day ? <MyDay live={!!apiConfigured} access={judgeAccess}
@@ -174,7 +174,7 @@ export function HabitForgeDashboard() {
         onProgress={()=>{setDay(false);setWelcome(false);}}/> : welcome ? <PracticeStart onDay={()=>setDay(true)} state={state} live={!!apiConfigured} access={judgeAccess}
         onStart={start} onDashboard={()=>setWelcome(false)} onNotes={()=>setModal({type:"notes"})}
         onScan={()=>setModal({type:"scan"})}/> : <>
-      <div className="max-w-[1260px] mx-auto bg-[#1E1E22] sm:rounded-[32px] shadow-[0_24px_72px_rgba(24,24,27,0.14)] overflow-hidden">
+      <div className="max-w-[1260px] mx-auto bg-[#10121B] sm:rounded-[32px] shadow-[0_24px_72px_rgba(24,24,27,0.14)] overflow-hidden">
         <TopDarkHeader
           activeNav={activeNav}
           onSelectNav={handleSelectNav}
@@ -247,7 +247,7 @@ export function HabitForgeDashboard() {
                 onOpenVoice={() => setModal({ type: "voice" })}
               />
 
-              {/* Lower Asymmetric Grid: Center Comeback Flow + Far-Right Activity & Roadmap */}
+              {/* Lower Asymmetric Grid: Center Kairo Return + Far-Right Activity & Roadmap */}
               <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,59fr)_minmax(0,41fr)] gap-5 items-stretch">
                 <ComebackFlowCard
                   solidPct={metrics.solidPct}
@@ -279,11 +279,11 @@ export function HabitForgeDashboard() {
       {/* Mobile Sticky Bottom Navigation */}
       <nav
         aria-label="Mobile navigation"
-        className="lg:hidden fixed bottom-3 left-3 right-3 z-40 rounded-full bg-[#1E1E22]/95 backdrop-blur-md border border-white/10 p-1.5 shadow-xl grid grid-cols-4 gap-1"
+        className="lg:hidden fixed bottom-3 left-3 right-3 z-40 rounded-full bg-[#10121B]/95 backdrop-blur-md border border-white/10 p-1.5 shadow-xl grid grid-cols-4 gap-1"
       >
         {[
           { id: "home" as const, label: "Home", Icon: Home },
-          { id: "comeback" as const, label: "Comeback", Icon: RotateCcw },
+          { id: "comeback" as const, label: "Return", Icon: RotateCcw },
           { id: "voice" as const, label: "Voice", Icon: Mic },
           { id: "shield" as const, label: "Shield", Icon: Shield },
         ].map(({ id, label, Icon }) => {
@@ -294,7 +294,7 @@ export function HabitForgeDashboard() {
               type="button"
               onClick={() => handleSelectNav(id)}
               className={`py-2 rounded-full flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold cursor-pointer ${
-                active ? "bg-[#D9FA6D] text-[#18181B]" : "text-zinc-300"
+                active ? "bg-[#55E6DC] text-[#10121B]" : "text-zinc-300"
               }`}
             >
               <Icon className="w-4 h-4" />

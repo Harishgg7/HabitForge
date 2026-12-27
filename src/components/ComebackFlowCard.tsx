@@ -33,15 +33,15 @@ export function ComebackFlowCard({
       <div className="flex items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-[17px] font-bold tracking-tight text-[#18181B]">
-              Comeback Flow · Sarvam Prism
+            <h2 className="text-[17px] font-bold tracking-tight text-[#10121B]">
+              Kairo Return · Sarvam Prism
             </h2>
             {isDemo ? (
-              <span className="px-2.5 py-0.5 rounded-full bg-[#ECE3FF] text-[#18181B] text-[10.5px] font-bold">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#E4EAFF] text-[#10121B] text-[10.5px] font-bold">
                 Sample Showcase
               </span>
             ) : hasLiveScan ? (
-              <span className="px-2.5 py-0.5 rounded-full bg-[#D9FA6D] text-[#18181B] text-[10.5px] font-bold">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#55E6DC] text-[#10121B] text-[10.5px] font-bold">
                 Live Prism Scan
               </span>
             ) : (
@@ -75,10 +75,10 @@ export function ComebackFlowCard({
             value={solidPct}
             size={84}
             strokeWidth={9}
-            color="#9CE840"
+            color="#39CBBF"
             trackColor="#F1F2F6"
             label={`${solidPct}%`}
-            textClassName="text-[16px] font-extrabold text-[#18181B] -mt-3"
+            textClassName="text-[16px] font-extrabold text-[#10121B] -mt-3"
           />
           <span className="-mt-9 text-[12px] font-semibold text-zinc-500 pointer-events-none">
             Solid
@@ -91,10 +91,10 @@ export function ComebackFlowCard({
             value={rustyPct}
             size={84}
             strokeWidth={9}
-            color="#E84C9A"
+            color="#267ACC"
             trackColor="#F1F2F6"
             label={`${rustyPct}%`}
-            textClassName="text-[16px] font-extrabold text-[#18181B] -mt-3"
+            textClassName="text-[16px] font-extrabold text-[#10121B] -mt-3"
           />
           <span className="-mt-9 text-[12px] font-semibold text-zinc-500 pointer-events-none">
             Rusty
@@ -107,10 +107,10 @@ export function ComebackFlowCard({
             value={fadedPct}
             size={84}
             strokeWidth={9}
-            color="#A78BFA"
+            color="#7382FF"
             trackColor="#F1F2F6"
             label={`${fadedPct}%`}
-            textClassName="text-[16px] font-extrabold text-[#18181B] -mt-3"
+            textClassName="text-[16px] font-extrabold text-[#10121B] -mt-3"
           />
           <span className="-mt-9 text-[12px] font-semibold text-zinc-500 pointer-events-none">
             Faded
@@ -123,15 +123,15 @@ export function ComebackFlowCard({
       <div>
         <div className="h-3.5 w-full rounded-full bg-[#F1F2F6] overflow-hidden flex gap-0.5 p-0.5">
           <div
-            className="h-full rounded-l-full bg-[#9CE840] transition-all duration-700"
+            className="h-full rounded-l-full bg-[#39CBBF] transition-all duration-700"
             style={{ width: `${solidW}%` }}
           />
           <div
-            className="h-full bg-[#E84C9A] transition-all duration-700"
+            className="h-full bg-[#267ACC] transition-all duration-700"
             style={{ width: `${rustyW}%` }}
           />
           <div
-            className="h-full bg-[#A78BFA] transition-all duration-700"
+            className="h-full bg-[#7382FF] transition-all duration-700"
             style={{ width: `${fadedW}%` }}
           />
           <div className="h-full flex-1 rounded-r-full bg-[#E4E4E7]" />
@@ -141,15 +141,15 @@ export function ComebackFlowCard({
         <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-[11.5px] font-semibold text-zinc-600">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
             <span className="inline-flex items-center gap-1.5 tabular-nums">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#9CE840]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#39CBBF]" />
               Solid: {solidPct}%
             </span>
             <span className="inline-flex items-center gap-1.5 tabular-nums">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#E84C9A]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#267ACC]" />
               Rusty: {rustyPct}%
             </span>
             <span className="inline-flex items-center gap-1.5 tabular-nums">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#A78BFA]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#7382FF]" />
               Faded: {fadedPct}%
             </span>
             <span className="inline-flex items-center gap-1.5 tabular-nums">
@@ -161,9 +161,9 @@ export function ComebackFlowCard({
           <button
             type="button"
             onClick={onOpenScan}
-            className="inline-flex items-center gap-1 text-[11.5px] font-bold text-[#18181B] hover:text-[#6D28D9] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 text-[11.5px] font-bold text-[#10121B] hover:text-[#3642C8] transition-colors cursor-pointer"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#7C3AED]" />
+            <Sparkles className="w-3.5 h-3.5 text-[#4654DD]" />
             <span>Run Memory Scan</span>
           </button>
         </div>

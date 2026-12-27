@@ -1,8 +1,14 @@
-# HabitForge
+# Kairo
+
+**The right moment is now.**
+
+[Open Kairo](https://habitforge-sarvam.vercel.app/)
 
 A daily planner and accountability companion. Track planned versus actual time, restart with a two-minute action and practise skills after an interruption.
 
 ## My Day
+
+Kairo Pulse tracks the day. Shift suggests time slots, Flow runs focus sessions, Rescue helps you start for two minutes, Rewind reviews progress, and Return brings you back to skill practice. The original project URLs, storage keys and recording filenames are retained for compatibility.
 
 - Add activities, repeat daily or log unplanned minutes. Find time suggests slots around fixed commitments. Focus uses wall time and logs to the start date. Completion is explicit. Manual actual minutes replace the logged total. Day tracking does not monitor other apps.
 - History, energy, rescue reasons and journal notes stay in this browser under habitforge-journal-v1. Skill progress remains separate. Use Practise skills for DSA, German and study cards.

@@ -54,19 +54,19 @@ export function LeftOverviewColumn({
           onClick={() => onChangeLeftMode("overview")}
           className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-full text-xs font-bold transition-all cursor-pointer ${
             leftMode === "overview"
-              ? "bg-[#D6C6FF] text-[#18181B] shadow-xs"
+              ? "bg-[#BBC6FF] text-[#10121B] shadow-xs"
               : "text-zinc-500 hover:text-zinc-800"
           }`}
         >
           <Flame className="w-3.5 h-3.5" />
-          <span>Forge Overview</span>
+          <span>Kairo Pulse</span>
         </button>
         <button
           type="button"
           onClick={() => onChangeLeftMode("decay")}
           className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-full text-xs font-bold transition-all cursor-pointer ${
             leftMode === "decay"
-              ? "bg-[#D6C6FF] text-[#18181B] shadow-xs"
+              ? "bg-[#BBC6FF] text-[#10121B] shadow-xs"
               : "text-zinc-500 hover:text-zinc-800"
           }`}
         >
@@ -75,20 +75,20 @@ export function LeftOverviewColumn({
         </button>
       </div>
 
-      {/* 2-Column Mini Bento Row: Day Streak & Forge XP */}
+      {/* 2-Column Mini Bento Row: Day Streak & Kairo XP */}
       <div className="grid grid-cols-2 gap-3">
         {/* Pink Day Streak */}
-        <div className="rounded-[22px] bg-[#FFE2EC] p-3.5 flex flex-col justify-between min-h-[146px] relative">
+        <div className="rounded-[22px] bg-[#D4FAF5] p-3.5 flex flex-col justify-between min-h-[146px] relative">
           <div className="flex items-start justify-between gap-2">
             <GlossyFlameIcon className="w-10 h-10 -mt-0.5 -ml-0.5" />
-            <span className="px-2 py-0.5 rounded-full bg-[#74D945] text-[#18181B] text-[10.5px] font-extrabold tabular-nums">
+            <span className="px-2 py-0.5 rounded-full bg-[#74D945] text-[#10121B] text-[10.5px] font-extrabold tabular-nums">
               {streakDelta}
             </span>
           </div>
           <div className="mt-2 flex items-end justify-between gap-1">
             <div>
               <p className="text-[11.5px] font-semibold text-zinc-600">Day Streak</p>
-              <p className="text-[26px] leading-none font-extrabold text-[#18181B] tabular-nums mt-1">
+              <p className="text-[26px] leading-none font-extrabold text-[#10121B] tabular-nums mt-1">
                 <span key={streak} className="forge-value inline-block">{streak}</span>
               </p>
             </div>
@@ -96,24 +96,24 @@ export function LeftOverviewColumn({
               value={streakRing}
               size={34}
               strokeWidth={4}
-              color="#18181B"
+              color="#10121B"
               trackColor="rgba(24,24,27,0.12)"
             />
           </div>
         </div>
 
-        {/* Periwinkle Forge XP */}
-        <div className="rounded-[22px] bg-[#DFEAFF] p-3.5 flex flex-col justify-between min-h-[146px] relative">
+        {/* Periwinkle Kairo XP */}
+        <div className="rounded-[22px] bg-[#DBF4FF] p-3.5 flex flex-col justify-between min-h-[146px] relative">
           <div className="flex items-start justify-between gap-2">
             <GlossyGemIcon className="w-10 h-10 -mt-0.5 -ml-0.5" />
-            <span className="px-2 py-0.5 rounded-full bg-[#18181B] text-white text-[10.5px] font-extrabold tabular-nums">
+            <span className="px-2 py-0.5 rounded-full bg-[#10121B] text-white text-[10.5px] font-extrabold tabular-nums">
               {xpDelta}
             </span>
           </div>
           <div className="mt-2 flex items-end justify-between gap-1">
             <div>
-              <p className="text-[11.5px] font-semibold text-zinc-600">Forge XP</p>
-              <p className="text-[24px] leading-none font-extrabold text-[#18181B] tabular-nums mt-1">
+              <p className="text-[11.5px] font-semibold text-zinc-600">Kairo XP</p>
+              <p className="text-[24px] leading-none font-extrabold text-[#10121B] tabular-nums mt-1">
                 <span key={xp} className="forge-value inline-block">{xp.toLocaleString()}</span>
               </p>
             </div>
@@ -121,7 +121,7 @@ export function LeftOverviewColumn({
               value={xpRing}
               size={34}
               strokeWidth={4}
-              color="#18181B"
+              color="#10121B"
               trackColor="rgba(24,24,27,0.12)"
             />
           </div>
@@ -129,7 +129,7 @@ export function LeftOverviewColumn({
       </div>
 
       {/* Dark Charcoal This week · XP Card */}
-      <div className="rounded-[24px] bg-[#18181B] text-white p-4">
+      <div className="rounded-[24px] bg-[#10121B] text-white p-4">
         <div className="flex items-center justify-between gap-2 mb-3.5">
           <h2 className="text-[14px] font-bold tracking-tight">This week · XP</h2>
           <button
@@ -146,11 +146,11 @@ export function LeftOverviewColumn({
           {weekDays.map((item) => {
             const bgClass =
               item.tone === "lime"
-                ? "bg-[#9CE840] text-[#18181B]"
+                ? "bg-[#39CBBF] text-[#10121B]"
                 : item.tone === "pink"
-                  ? "bg-[#F472B6] text-[#18181B]"
+                  ? "bg-[#66BFFF] text-[#10121B]"
                   : item.tone === "shield"
-                    ? "bg-[#4F8BFF] text-white ring-2 ring-[#4F8BFF]/40 shadow-[0_0_16px_rgba(79,139,255,0.6)]"
+                    ? "bg-[#5865FF] text-white ring-2 ring-[#5865FF]/40 shadow-[0_0_16px_rgba(79,139,255,0.6)]"
                     : "bg-[#25252A] text-zinc-500 border border-white/10";
             return (
               <div key={item.day} className="flex flex-col items-center gap-1.5">
@@ -183,15 +183,15 @@ export function LeftOverviewColumn({
           className="w-full rounded-[20px] bg-white border border-zinc-100 px-3.5 py-3 shadow-[0_2px_12px_rgba(24,24,27,0.04)] hover:shadow-[0_6px_18px_rgba(24,24,27,0.08)] transition-all flex items-center justify-between gap-3 text-left cursor-pointer"
         >
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-full bg-[#F4F4F5] flex items-center justify-center text-[#18181B] shrink-0">
+            <div className="w-10 h-10 rounded-full bg-[#F4F4F5] flex items-center justify-center text-[#10121B] shrink-0">
               <Code2 className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <p className="text-[13.5px] font-bold text-[#18181B] truncate">DSA Mastery</p>
+              <p className="text-[13.5px] font-bold text-[#10121B] truncate">DSA Mastery</p>
               <p className="text-[11.5px] text-zinc-500 tabular-nums">3 topics · 30 XP each</p>
             </div>
           </div>
-          <CircularProgressRing value={dsaPct} size={42} strokeWidth={4.5} color="#9CE840" label={`${dsaPct}%`} />
+          <CircularProgressRing value={dsaPct} size={42} strokeWidth={4.5} color="#39CBBF" label={`${dsaPct}%`} />
         </button>
 
         <button
@@ -200,15 +200,15 @@ export function LeftOverviewColumn({
           className="w-full rounded-[20px] bg-white border border-zinc-100 px-3.5 py-3 shadow-[0_2px_12px_rgba(24,24,27,0.04)] hover:shadow-[0_6px_18px_rgba(24,24,27,0.08)] transition-all flex items-center justify-between gap-3 text-left cursor-pointer"
         >
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-full bg-[#F4F4F5] flex items-center justify-center text-[#18181B] shrink-0">
+            <div className="w-10 h-10 rounded-full bg-[#F4F4F5] flex items-center justify-center text-[#10121B] shrink-0">
               <Mic className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <p className="text-[13.5px] font-bold text-[#18181B] truncate">German Voice</p>
+              <p className="text-[13.5px] font-bold text-[#10121B] truncate">German Voice</p>
               <p className="text-[11.5px] text-zinc-500 tabular-nums">3 topics · 30 XP each</p>
             </div>
           </div>
-          <CircularProgressRing value={germanPct} size={42} strokeWidth={4.5} color="#E84C9A" label={`${germanPct}%`} />
+          <CircularProgressRing value={germanPct} size={42} strokeWidth={4.5} color="#267ACC" label={`${germanPct}%`} />
         </button>
       </div>
     </div>

@@ -10,7 +10,8 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "HabitForge — Voice Resolution Coach & Comeback Engine",
+  title: "Kairo | The right moment is now",
+  applicationName: "Kairo",
   description:
     "Plan your day, track actual time and restart with a two-minute focus session.",
 };
@@ -22,7 +23,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={plusJakarta.variable}>
-      <body className="min-h-dvh antialiased selection:bg-[#D9FA6D] selection:text-[#18181B]">
+      <body className="min-h-dvh antialiased selection:bg-[#55E6DC] selection:text-[#10121B]">
         {children}
       </body>
     </html>
