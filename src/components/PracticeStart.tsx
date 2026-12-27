@@ -1,0 +1,81 @@
+"use client";
+
+import { ArrowRight, BookOpen, Check, Mic, Play } from "lucide-react";
+import { useState } from "react";
+import { BrandFlameLogo, GlossyFlameIcon, GlossyTreeIcon } from "./PastelIcons";
+import { ForgeState, nextPractice, QUEST_BANK, TrackId } from "@/lib/forge-data";
+
+interface Props {
+  state: ForgeState;
+  live: boolean;
+  onStart: (topic: string) => void;
+  onNotes: () => void;
+  onScan: () => void;
+  onDashboard: () => void;
+  access: React.ReactNode;
+}
+
+export function PracticeStart({ state, live, onStart, onNotes, onScan, onDashboard, access }: Props) {
+  const [demo, setDemo] = useState(false);
+  return <main className="max-w-4xl mx-auto overflow-hidden bg-white sm:rounded-[32px] shadow-xl">
+    <header className="bg-[#1E1E22] text-white p-6 sm:p-10">
+      <div className="flex justify-between items-center gap-2">
+        <div className="flex items-center gap-2 font-extrabold text-lg"><BrandFlameLogo/>HabitForge</div>
+        <button onClick={onDashboard} className="text-xs font-semibold text-zinc-200 hover:underline">Dashboard →</button>
+      </div>
+      <div className="mt-9 sm:mt-14 flex justify-between items-center gap-4">
+        <div>
+          <h1 className="text-3xl sm:text-5xl tracking-tight font-extrabold leading-tight">Pick up where<br/>you <span className="text-[#D9FA6D]">left off.</span></h1>
+          <p className="mt-4 text-sm sm:text-base text-zinc-300 max-w-md">Choose a skill. Try one question and get a hint if you’re stuck. Your progress stays in this browser.</p>
+        </div>
+        <GlossyFlameIcon className="hidden sm:block w-36 h-36 -rotate-12"/>
+      </div>
+    </header>
+    <div className="p-5 sm:p-10">
+      <div className="flex flex-wrap items-center gap-2 justify-between mb-4">
+        <h2 className="font-extrabold text-lg">What will you practise?</h2>
+        <span className="text-xs text-zinc-600">Free · No sign-up or mic needed</span>
+      </div>
+      <div className="grid sm:grid-cols-2 gap-3">
+        {(["german","dsa"] as TrackId[]).map(id => {
+          const german = id === "german";
+          const q = nextPractice(id,state.wins);
+          return <button key={id} onClick={()=>onStart(q.id)}
+            className={"text-left rounded-3xl p-5 flex items-center gap-4 hover:ring-2 ring-zinc-900 " + (german ? "bg-[#D9FA6D]" : "bg-[#ECE3FF]")}>
+            {german ? <span aria-hidden className="rounded-full shadow-sm bg-white/75 w-12 h-12 grid place-items-center font-black text-xl shrink-0">Aa</span> : <GlossyTreeIcon className="w-12 h-12 shrink-0"/>}
+            <span className="flex-1"><strong className="block text-lg">{german ? "German" : "Coding · DSA"}</strong>
+              <span className="text-xs">{german ? "Greetings, names & numbers" : "Binary trees & graph search"}</span>
+            </span>
+            <ArrowRight aria-hidden className="bg-zinc-900 text-white p-2 rounded-full w-9 h-9 shrink-0"/>
+          </button>;
+        })}
+      </div>
+      <div className="flex flex-wrap gap-4 mt-6 text-sm font-bold">
+        {live && <button onClick={onScan} className="flex items-center gap-2"><Mic size={17}/>Start voice scan</button>}
+        <button onClick={()=>setDemo(!demo)} aria-expanded={demo} className="flex items-center gap-2"><Play size={16}/>{demo ? "Hide demo" : "Watch a 15s AI scan"}</button>
+        <button onClick={onNotes} className="flex items-center gap-2"><BookOpen size={16}/>Use my notes</button>
+      </div>
+      {demo && <video controls autoPlay playsInline className="w-full rounded-2xl mt-4 bg-black" aria-label="Recorded sample Sarvam Prism scan" src="/HabitForge-Prism-15s.mp4"/>}
+      {access}
+    </div>
+  </main>;
+}
+
+export function PracticeList({state, query, onStart, onNotes, onChoose}: Pick<Props,"state"|"onStart"|"onNotes"> & {query:string;onChoose:()=>void}) {
+  const list = Object.values(QUEST_BANK).filter(q => query.trim()
+    ? [q.title,q.trackId,q.question].join(" ").toLowerCase().includes(query.trim().toLowerCase())
+    : q.trackId === state.activeTrack);
+  return <section className="rounded-3xl bg-white border border-zinc-200 p-4 shadow-sm">
+    <div className="flex flex-wrap gap-3 items-center justify-between mb-3">
+      <h2 className="font-extrabold">{query.trim() ? "Search results" : state.activeTrack === "dsa" ? "Coding · DSA" : "German basics"}</h2>
+      <div className="flex gap-4 text-xs font-bold"><button onClick={onChoose}>Switch skill</button><button onClick={onNotes}>My notes</button></div>
+    </div>
+    <div className="grid sm:grid-cols-3 gap-2">
+      {list.map(q=><button key={q.id} onClick={()=>onStart(q.id)} className="flex items-center text-left justify-between gap-2 bg-[#F5F3FA] rounded-2xl p-3 text-xs font-bold hover:bg-[#D9FA6D]">
+        <span>{q.title}<span className="block text-zinc-600 font-medium mt-1">{state.wins.includes(q.id) ? "Practise again" : "Start · +30 XP"}</span></span>
+        {state.wins.includes(q.id) ? <Check size={16}/> : <ArrowRight size={16}/>}
+      </button>)}
+      {!list.length && <p className="text-sm sm:col-span-3">No topics found. Try “German” or “trees”.</p>}
+    </div>
+  </section>;
+}

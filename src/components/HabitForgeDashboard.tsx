@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Home, Mic, RotateCcw, Shield } from "lucide-react";
 import {
-  applyPrismResults,
+  applyPrismResults, QUEST_BANK, nextPractice,
   applyQuestCompletion,
   computeDashboardMetrics,
   createInitialState,
@@ -12,6 +12,7 @@ import {
   syncDailyWindow,
   toggleExamShieldState,
 } from "@/lib/forge-data";
+import { PracticeStart, PracticeList } from "./PracticeStart";
 import { ComebackFlowCard } from "./ComebackFlowCard";
 import { ActiveModal, InteractiveModals } from "./InteractiveModals";
 import { LeftOverviewColumn } from "./LeftOverviewColumn";
@@ -23,6 +24,7 @@ const STORAGE_KEY = "habitforge-bento-v1";
 
 export function HabitForgeDashboard() {
   const [state, setState] = useState<ForgeState>(() => createInitialState());
+  const [welcome,setWelcome] = useState(true);
   const [hydrated, setHydrated] = useState(false);
   const [apiConfigured, setApiConfigured] = useState<boolean | null>(null);
   const [access, setAccess] = useState<{accessRequired:boolean; authorized:boolean; accessReady:boolean} | null>(null);
@@ -42,7 +44,7 @@ export function HabitForgeDashboard() {
   }
 
   const [activeNav, setActiveNav] = useState<NavTab>("home");
-  const [activeFilter, setActiveFilter] = useState<FilterPill>("all");
+  const [activeFilter, setActiveFilter] = useState<FilterPill>("dsa");
   const [searchQuery, setSearchQuery] = useState("");
   const [leftMode, setLeftMode] = useState<"overview" | "decay">("overview");
   const [modal, setModal] = useState<ActiveModal>(null);
@@ -53,6 +55,8 @@ export function HabitForgeDashboard() {
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<ForgeState>;
         if (Array.isArray(parsed.wins)) {
+          setWelcome(!parsed.wins.length && !parsed.scans && !parsed.voicePlan && !parsed.examShield);
+          setActiveFilter(parsed.activeTrack || "dsa");
           setState((prev) => syncDailyWindow({ ...prev, ...parsed }));
         }
       }
@@ -76,8 +80,8 @@ export function HabitForgeDashboard() {
   const metrics = useMemo(() => computeDashboardMetrics(state), [state]);
 
   // Dynamic card labels from real Prism scan or clean defaults matching the showcase
-  const fadedResult = state.prismResults.find((r) => r.state === "faded");
-  const rustyResult = state.prismResults.find((r) => r.state === "rusty");
+  const fadedResult = state.prismResults.find((r) => QUEST_BANK[r.id]?.trackId === state.activeTrack && r.state === "faded");
+  const rustyResult = state.prismResults.find((r) => QUEST_BANK[r.id]?.trackId === state.activeTrack && r.state === "rusty");
 
   const refresherTopicId = fadedResult?.id || (state.activeTrack === "german" ? "greetings" : "traversal");
   const warmupTopicId = rustyResult?.id || (state.activeTrack === "german" ? "introductions" : "bst");
@@ -110,8 +114,21 @@ export function HabitForgeDashboard() {
         ? "Quick Save · 5m Warmup"
         : "Practice · 5m Warmup";
 
+  function start(topicId: string) {
+    const track = QUEST_BANK[topicId].trackId;
+    setState(prev=>({...prev, activeTrack:track, demoShowcase:false}));
+    setActiveFilter(track);
+    setSearchQuery("");
+    setWelcome(false);
+    setModal({type:"refresher",topicId,initialTab:"warmup"});
+  }
+  function practice(track = state.activeTrack) {
+    start(nextPractice(track,state.wins).id);
+  }
+
   function handleSelectNav(nav: NavTab) {
     setActiveNav(nav);
+    if (nav === "home") { setWelcome(true); return; }
     if (nav === "comeback") setModal({ type: "scan" });
     else if (nav === "voice") setModal({ type: "voice" });
     else if (nav === "shield") setModal({ type: "shield" });
@@ -121,6 +138,7 @@ export function HabitForgeDashboard() {
 
   function handleSelectFilter(filter: FilterPill) {
     if (filter === "quicksave") {
+      if (!state.quickSave5m) practice();
       setState((prev) => ({ ...prev, quickSave5m: !prev.quickSave5m }));
       return;
     }
@@ -129,6 +147,7 @@ export function HabitForgeDashboard() {
       return;
     }
     setActiveFilter(filter);
+    setSearchQuery("");
     if (filter === "dsa") setState((prev) => ({ ...prev, activeTrack: "dsa" }));
     if (filter === "german") setState((prev) => ({ ...prev, activeTrack: "german" }));
     if (filter === "comeback") setModal({ type: "scan" });
@@ -139,12 +158,18 @@ export function HabitForgeDashboard() {
   }
 
   function handleApplyPrismResults(results: PrismTopicResult[], isSample: boolean) {
-    setState((prev) => applyPrismResults(prev, results, isSample));
+    if (isSample) return;
+    const track = QUEST_BANK[results[0]?.id]?.trackId || state.activeTrack;
+    setActiveFilter(track);
+    setState((prev) => applyPrismResults({...prev, activeTrack:track, demoShowcase:false}, results, false));
   }
 
+  const judgeAccess = access?.accessRequired && !access.authorized && <details className="mt-4"><summary className="text-xs font-bold cursor-pointer text-zinc-600 py-2">Judge access · Unlock live AI</summary><section className="max-w-[1260px] mx-auto mb-3 p-4 rounded-2xl bg-white border border-zinc-200 flex flex-wrap gap-3 items-center justify-between"><div><h2 className="font-bold text-sm">Try live Sarvam AI</h2><p className="text-xs text-zinc-600">{access.accessReady ? "Enter the judge demo code. Local practice is available without it." : "Live judge access is being configured. Local practice remains available."}</p></div>{access.accessReady && <form onSubmit={unlock} className="flex flex-wrap items-center gap-2"><input type="password" aria-label="Judge access code" autoComplete="off" maxLength={256} value={code} onChange={e=>setCode(e.target.value)} className="min-w-0 max-w-full border rounded-xl px-3 py-2 text-sm" placeholder="Access code"/><button type="submit" disabled={unlocking || !code} className="bg-[#18181B] text-white rounded-full px-4 py-2 text-xs font-bold disabled:opacity-50">{unlocking ? "Unlocking…" : "Unlock"}</button>{accessError && <p role="alert" className="text-xs text-rose-700">{accessError}</p>}</form>}</section></details>;
   return (
-    <div className="min-h-dvh py-0 sm:py-6 md:py-8 px-0 sm:px-4 md:px-6 pb-24 md:pb-8">
-      {access?.accessRequired && !access.authorized && <section className="max-w-[1260px] mx-auto mb-3 p-4 rounded-2xl bg-white border border-zinc-200 flex flex-wrap gap-3 items-center justify-between"><div><h2 className="font-bold text-sm">Try live Sarvam AI</h2><p className="text-xs text-zinc-600">{access.accessReady ? "Enter the judge demo code. Local practice is available without it." : "Live judge access is being configured. Local practice remains available."}</p></div>{access.accessReady && <form onSubmit={unlock} className="flex flex-wrap items-center gap-2"><input type="password" aria-label="Judge access code" autoComplete="off" maxLength={256} value={code} onChange={e=>setCode(e.target.value)} className="border rounded-xl px-3 py-2 text-sm" placeholder="Access code"/><button type="submit" disabled={unlocking || !code} className="bg-[#18181B] text-white rounded-full px-4 py-2 text-xs font-bold disabled:opacity-50">{unlocking ? "Unlocking…" : "Unlock"}</button>{accessError && <p role="alert" className="text-xs text-rose-700">{accessError}</p>}</form>}</section>}
+    <div className="min-h-dvh py-0 sm:py-6 md:py-8 px-0 sm:px-4 md:px-6 pb-24 lg:pb-8">
+      {welcome ? <PracticeStart state={state} live={!!apiConfigured} access={judgeAccess}
+        onStart={start} onDashboard={()=>setWelcome(false)} onNotes={()=>setModal({type:"notes"})}
+        onScan={()=>setModal({type:"scan"})}/> : <>
       <div className="max-w-[1260px] mx-auto bg-[#1E1E22] sm:rounded-[32px] shadow-[0_24px_72px_rgba(24,24,27,0.14)] overflow-hidden">
         <TopDarkHeader
           activeNav={activeNav}
@@ -173,7 +198,11 @@ export function HabitForgeDashboard() {
             aria-hidden="true"
           />
 
-          <div className="relative z-10 px-4 sm:px-6 pb-6 pt-4 lg:pt-0 grid grid-cols-1 lg:grid-cols-[31fr_69fr] gap-5 items-start">
+          <div className="relative z-10 px-4 sm:px-6 pb-6 pt-4 lg:pt-0 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,31fr)_minmax(0,69fr)] gap-5 items-start">
+            <div className="lg:col-span-2 bg-white rounded-3xl px-1 pb-1">
+              <PracticeList state={state} query={searchQuery} onStart={start} onChoose={()=>setWelcome(true)} onNotes={()=>setModal({type:"notes"})}/>
+              <div className="px-4">{judgeAccess}</div>
+            </div>
             {/* Left Column (~30% width) */}
             <LeftOverviewColumn
               leftMode={leftMode}
@@ -189,8 +218,8 @@ export function HabitForgeDashboard() {
               dsaPct={metrics.dsaPct}
               germanPct={metrics.germanPct}
               examShield={state.examShield}
-              onOpenDsaGoal={() => setModal({ type: "refresher", topicId: "traversal", initialTab: "warmup" })}
-              onOpenGermanGoal={() => setModal({ type: "refresher", topicId: "greetings", initialTab: "warmup" })}
+              onOpenDsaGoal={() => practice("dsa")}
+              onOpenGermanGoal={() => practice("german")}
               onToggleShield={() => setModal({ type: "shield" })}
             />
 
@@ -198,6 +227,7 @@ export function HabitForgeDashboard() {
             <div className="flex flex-col gap-5">
               {/* Top Row: 3 Equal Pastel Action Cards */}
               <PastelActionRow
+                live={!!apiConfigured}
                 refresherTitle={refresherTitle}
                 refresherSubtitle={refresherSubtitle}
                 warmupTitle={warmupTitle}
@@ -214,7 +244,7 @@ export function HabitForgeDashboard() {
               />
 
               {/* Lower Asymmetric Grid: Center Comeback Flow + Far-Right Activity & Roadmap */}
-              <div className="grid grid-cols-1 lg:grid-cols-[59fr_41fr] gap-5 items-stretch">
+              <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,59fr)_minmax(0,41fr)] gap-5 items-stretch">
                 <ComebackFlowCard
                   solidPct={metrics.solidPct}
                   rustyPct={metrics.rustyPct}
@@ -245,7 +275,7 @@ export function HabitForgeDashboard() {
       {/* Mobile Sticky Bottom Navigation */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-3 left-3 right-3 z-40 rounded-full bg-[#1E1E22]/95 backdrop-blur-md border border-white/10 p-1.5 shadow-xl grid grid-cols-4 gap-1"
+        className="lg:hidden fixed bottom-3 left-3 right-3 z-40 rounded-full bg-[#1E1E22]/95 backdrop-blur-md border border-white/10 p-1.5 shadow-xl grid grid-cols-4 gap-1"
       >
         {[
           { id: "home" as const, label: "Home", Icon: Home },
@@ -270,6 +300,7 @@ export function HabitForgeDashboard() {
         })}
       </nav>
 
+      </>}
       <InteractiveModals
         modal={modal}
         onClose={() => {
@@ -279,7 +310,7 @@ export function HabitForgeDashboard() {
         state={state}
         apiConfigured={apiConfigured}
         onCompleteQuest={handleCompleteQuest}
-        onOpenWarmup={(topicId) => setModal({ type: "refresher", topicId, initialTab: "warmup" })}
+        onOpenWarmup={start}
         onApplyPrismResults={handleApplyPrismResults}
         onSaveVoicePlan={(voicePlan) =>
           setState((prev) => ({ ...prev, voicePlan, voicePlanDone: [] }))

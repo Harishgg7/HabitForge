@@ -130,7 +130,7 @@ export const QUEST_BANK: Record<string, QuestItem> = {
     explanation: "Use 'Ich komme aus [city]' to say where you come from; 'Ich heiße' gives your name.",
     refresherTitle: "Introducing Yourself in German",
     refresherSteps: [
-      "Name: 'Ich heiße Harish.' or 'Ich bin Harish.'",
+      "Name: 'Ich heiße Mia.' or 'Ich bin Mia.'",
       "Origin: 'Ich komme aus Chennai.'",
       "Polite question: 'Woher kommen Sie?' (Where are you from?)",
     ],
@@ -174,7 +174,7 @@ export const DEMO_SHOWCASE_METRICS = {
     { day: "Mon", xp: 98, tone: "lime" as const, shielded: false },
     { day: "Tue", xp: 32, tone: "pink" as const, shielded: false },
     { day: "Wed", xp: 32, tone: "pink" as const, shielded: false },
-    { day: "Thr", xp: 0, tone: "shield" as const, shielded: true },
+    { day: "Thu", xp: 0, tone: "shield" as const, shielded: true },
     { day: "Fri", xp: 0, tone: "empty" as const, shielded: false },
     { day: "Sat", xp: 0, tone: "empty" as const, shielded: false },
   ],
@@ -189,14 +189,14 @@ export function createInitialState(date = todayIsoDate()): ForgeState {
     wins: [],
     scans: 0,
     voiceCheckIns: 0,
-    streak: 1,
+    streak: 0,
     examShield: false,
     shieldNote: "",
     quickSave5m: false,
     demoShowcase: false,
     activeTrack: "dsa",
-    weeklyMinutes: 15,
-    lastActiveDate: date,
+    weeklyMinutes: 0,
+    lastActiveDate: "",
     dailyDate: date,
     dailyXpByDay: [0, 0, 0, 0, 0, 0, 0],
     prismResults: [],
@@ -208,18 +208,20 @@ export function createInitialState(date = todayIsoDate()): ForgeState {
 
 export function syncDailyWindow(state: ForgeState, date = todayIsoDate()): ForgeState {
   if (state.dailyDate === date) return state;
-  let nextStreak = state.streak || 1;
+  let nextStreak = state.streak || 0;
   if (!state.examShield && state.lastActiveDate) {
     const prev = new Date(`${state.lastActiveDate}T00:00:00`);
     const curr = new Date(`${date}T00:00:00`);
     const daysApart = Math.round((curr.getTime() - prev.getTime()) / 86400000);
     if (daysApart > 1) {
-      nextStreak = 1;
+      nextStreak = 0;
     }
   }
   return {
     ...state,
     streak: nextStreak,
+    dailyXpByDay: new Date(date+"T12:00:00").getDay() <= new Date(state.dailyDate+"T12:00:00").getDay() ||
+      Date.parse(date)-Date.parse(state.dailyDate) >= 7*86400000 ? Array(7).fill(0) : state.dailyXpByDay,
     dailyDate: date,
   };
 }
@@ -253,7 +255,7 @@ export function applyQuestCompletion(
     wins,
     activityLog: recordActivity(synced, date, "quests"),
     weeklyMinutes: synced.weeklyMinutes + (synced.quickSave5m ? 5 : 15),
-    streak: shouldIncrementStreak ? synced.streak + 1 : synced.streak,
+    streak: Math.max(1, synced.streak + Number(shouldIncrementStreak)),
     lastActiveDate: date,
     dailyXpByDay,
   };
@@ -266,16 +268,16 @@ export function applyPrismResults(
   now = new Date()
 ): ForgeState {
   const date = todayIsoDate(now);
+  if (isSample) return state;
   const synced = syncDailyWindow(state, date);
   const dayIdx = now.getDay();
   const dailyXpByDay = [...synced.dailyXpByDay];
-  if (!isSample) {
-    dailyXpByDay[dayIdx] = (dailyXpByDay[dayIdx] || 0) + 20;
-  }
+  dailyXpByDay[dayIdx] = (dailyXpByDay[dayIdx] || 0) + 20;
   return {
     ...synced,
-    scans: isSample ? synced.scans : synced.scans + 1,
-    activityLog: isSample ? synced.activityLog : recordActivity(synced, date, "scans"),
+    streak: Math.max(1, synced.streak + Number(synced.lastActiveDate !== date)),
+    scans: synced.scans + 1,
+    activityLog: recordActivity(synced, date, "scans"),
     prismResults: results,
     weeklyMinutes: synced.weeklyMinutes + 5,
     lastActiveDate: date,
@@ -349,8 +351,8 @@ export function computeDashboardMetrics(state: ForgeState, now = new Date()) {
     );
   }
 
-  const shieldedPct = state.examShield ? 14 : 0;
-  const labels = ["Sun", "Mon", "Tue", "Wed", "Thr", "Fri", "Sat"];
+  const shieldedPct = 0;
+  const labels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const todayIdx = now.getDay();
   const weekDays = labels.map((day, idx) => {
     const xp = state.dailyXpByDay[idx] || 0;
@@ -365,23 +367,19 @@ export function computeDashboardMetrics(state: ForgeState, now = new Date()) {
     return { day, xp, tone, shielded: isShieldedDay };
   });
 
-  const hours = Math.floor(state.weeklyMinutes / 60);
-  const mins = state.weeklyMinutes % 60;
-  const weeklyDurationLabel = hours > 0 ? `${hours}h ${mins}m` : `${mins}m`;
-  const totalActions = Math.max(1, state.wins.length + state.scans + state.voiceCheckIns);
-  const comebackShare = Math.min(
-    80,
-    Math.round(((state.scans + state.voiceCheckIns) / totalActions) * 100)
-  );
-  const shieldedShare = state.examShield ? 14 : 0;
-  const focusedShare = Math.max(0, 100 - comebackShare - shieldedShare);
+  const week = weeklyActivity(state, now);
+  const weeklyDurationLabel = week.activeDays + (week.activeDays === 1 ? " day" : " days");
+  const total = week.quests + week.scans;
+  const comebackShare = total ? Math.round(100 * week.scans / total) : 0;
+  const focusedShare = total ? 100 - comebackShare : 0;
+  const shieldedShare = 0;
 
   return {
     isDemo: false,
-    streak: state.streak || 1,
-    streakDelta: state.examShield ? "Shielded" : state.wins.length > 0 ? "+1d" : "Active",
+    streak: state.streak || 0,
+    streakDelta: state.examShield ? "Shielded" : state.lastActiveDate === todayIsoDate(now) ? "Today" : "Start",
     xp: liveXp,
-    xpDelta: state.wins.length > 0 ? `+${Math.min(99, state.wins.length * 15)}%` : "Lv. 1",
+    xpDelta: "Lv. " + (1 + Math.floor(liveXp/100)),
     dsaPct,
     germanPct,
     solidPct,
@@ -395,4 +393,11 @@ export function computeDashboardMetrics(state: ForgeState, now = new Date()) {
     weekDays,
     hasShieldOnThu: state.examShield,
   };
+}
+
+export function nextPractice(track: TrackId, wins: string[], after?: string) {
+  const list = Object.values(QUEST_BANK).filter(q => q.trackId === track);
+  const start = list.findIndex(q => q.id === after) + 1;
+  const ordered = list.slice(start).concat(list.slice(0,start));
+  return ordered.find(q => !wins.includes(q.id)) || ordered[0];
 }

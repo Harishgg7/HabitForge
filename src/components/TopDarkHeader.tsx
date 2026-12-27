@@ -80,7 +80,7 @@ export function TopDarkHeader({
         {/* Desktop Pill Nav */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-1 rounded-full bg-[#27272C] border border-white/[0.06] p-1"
+          className="hidden lg:flex items-center gap-1 rounded-full bg-[#27272C] border border-white/[0.06] p-1"
         >
           {NAV_ITEMS.map(({ id, label, Icon }) => {
             const active = activeNav === id;
@@ -89,7 +89,7 @@ export function TopDarkHeader({
                 key={id}
                 type="button"
                 onClick={() => onSelectNav(id)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-semibold transition-all cursor-pointer ${
+                className={`flex items-center gap-2 px-3 py-2 rounded-full text-[13px] font-semibold transition-all cursor-pointer ${
                   active
                     ? "bg-[#3A3A42] text-white shadow-sm"
                     : "text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.04]"
@@ -116,7 +116,7 @@ export function TopDarkHeader({
             }`}
           >
             <LayoutGrid className="w-4 h-4" />
-            <span className="hidden xl:inline">{demoShowcase ? "Demo Showcase" : "Live Data"}</span>
+            <span className="hidden xl:inline">{demoShowcase ? "Demo Showcase" : "My progress"}</span>
           </button>
 
           <button
@@ -148,7 +148,7 @@ export function TopDarkHeader({
       <div className="mt-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-[26px] sm:text-[31px] font-bold tracking-tight text-white">
-            Welcome back
+            Your practice
           </h1>
 
           {demoShowcase && (
@@ -182,7 +182,7 @@ export function TopDarkHeader({
                   apiConfigured ? "bg-emerald-400" : "bg-zinc-500"
                 }`}
               />
-              {apiConfigured ? "Sarvam Live Ready" : "Offline / Local Mode"}
+              {apiConfigured ? "Sarvam Live Ready" : "Free practice"}
             </span>
           )}
         </div>
@@ -215,7 +215,7 @@ export function TopDarkHeader({
       <div className="mt-4 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
         <button
           type="button"
-          onClick={() => onSelectFilter("all")}
+          onClick={() => onSelectNav("home")}
           className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
             activeFilter === "all"
               ? "bg-[#3A3A42] text-white border border-white/15"
@@ -223,7 +223,7 @@ export function TopDarkHeader({
           }`}
         >
           <Star className="w-3.5 h-3.5 text-[#FACC15] fill-[#FACC15]" />
-          All
+          Topics
         </button>
 
         <button
@@ -266,7 +266,7 @@ export function TopDarkHeader({
           }`}
         >
           <Rocket className="w-3.5 h-3.5 text-[#A78BFA]" />
-          Comeback +2x
+          Memory scan
         </button>
 
         <button

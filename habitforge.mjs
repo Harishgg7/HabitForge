@@ -6,7 +6,7 @@ export const tracks = {
   ]},
   german: { title:"German · Basics", description:"Restart beginner German with a quick recall check.", topics:[
     {id:"greetings",name:"Greetings",question:"How would you say hello, good morning and goodbye in German?",reference:"Hallo or Guten Tag; Guten Morgen; Auf Wiedersehen or Tschüss.",example:"Hallo, Guten Morgen, Tschüss.",warmup:"Say hello, good morning and goodbye aloud in German."},
-    {id:"introductions",name:"Introductions",question:"Introduce yourself and say where you come from in German.",reference:"Ich heiße [name] or Ich bin [name]. Ich komme aus [place].",example:"Ich heiße Harish. I don't remember how to say where I am from.",warmup:"Write or say two sentences introducing yourself and your hometown."},
+    {id:"introductions",name:"Introductions",question:"Introduce yourself and say where you come from in German.",reference:"Ich heiße [name] or Ich bin [name]. Ich komme aus [place].",example:"Ich heiße Mia. I don't remember how to say where I am from.",warmup:"Write or say two sentences introducing yourself and your hometown."},
     {id:"numbers",name:"Numbers",question:"Count from one to five in German.",reference:"Eins, zwei, drei, vier, fünf.",example:"I only remember eins, not the others.",warmup:"Repeat eins, zwei, drei, vier, fünf, then say them without looking."}
   ]}
 };

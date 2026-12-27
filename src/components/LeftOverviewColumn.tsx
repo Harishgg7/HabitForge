@@ -128,16 +128,16 @@ export function LeftOverviewColumn({
         </div>
       </div>
 
-      {/* Dark Charcoal Week Challenge Card */}
+      {/* Dark Charcoal This week · XP Card */}
       <div className="rounded-[24px] bg-[#18181B] text-white p-4">
         <div className="flex items-center justify-between gap-2 mb-3.5">
-          <h2 className="text-[14px] font-bold tracking-tight">Week Challenge</h2>
+          <h2 className="text-[14px] font-bold tracking-tight">This week · XP</h2>
           <button
             type="button"
             onClick={onToggleShield}
             className="inline-flex items-center gap-1 text-[11.5px] font-medium text-zinc-400 hover:text-zinc-200 cursor-pointer"
           >
-            <span>{examShield ? "Shielded" : "1 week left"}</span>
+            <span>{examShield ? "Shielded" : "Pause streak"}</span>
             <ChevronDown className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -188,7 +188,7 @@ export function LeftOverviewColumn({
             </div>
             <div className="min-w-0">
               <p className="text-[13.5px] font-bold text-[#18181B] truncate">DSA Mastery</p>
-              <p className="text-[11.5px] text-zinc-500 tabular-nums">15m/day · 200xp</p>
+              <p className="text-[11.5px] text-zinc-500 tabular-nums">3 topics · 30 XP each</p>
             </div>
           </div>
           <CircularProgressRing value={dsaPct} size={42} strokeWidth={4.5} color="#9CE840" label={`${dsaPct}%`} />
@@ -205,7 +205,7 @@ export function LeftOverviewColumn({
             </div>
             <div className="min-w-0">
               <p className="text-[13.5px] font-bold text-[#18181B] truncate">German Voice</p>
-              <p className="text-[11.5px] text-zinc-500 tabular-nums">5m Save · 80xp</p>
+              <p className="text-[11.5px] text-zinc-500 tabular-nums">3 topics · 30 XP each</p>
             </div>
           </div>
           <CircularProgressRing value={germanPct} size={42} strokeWidth={4.5} color="#E84C9A" label={`${germanPct}%`} />

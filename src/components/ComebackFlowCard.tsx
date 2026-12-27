@@ -24,9 +24,9 @@ export function ComebackFlowCard({
   onOpenScan,
 }: ComebackFlowCardProps) {
   const totalBar = Math.max(1, solidPct + rustyPct + fadedPct + shieldedPct);
-  const solidW = hasLiveScan || isDemo ? Math.round((solidPct / totalBar) * 100) : 34;
-  const rustyW = hasLiveScan || isDemo ? Math.round((rustyPct / totalBar) * 100) : 33;
-  const fadedW = hasLiveScan || isDemo ? Math.round((fadedPct / totalBar) * 100) : 33;
+  const solidW = hasLiveScan || isDemo ? Math.round((solidPct / totalBar) * 100) : 0;
+  const rustyW = hasLiveScan || isDemo ? Math.round((rustyPct / totalBar) * 100) : 0;
+  const fadedW = hasLiveScan || isDemo ? Math.round((fadedPct / totalBar) * 100) : 0;
 
   return (
     <section className="rounded-[24px] bg-white border border-zinc-100 p-5 sm:p-6 shadow-[0_6px_26px_rgba(24,24,27,0.04)] flex flex-col justify-between gap-5">
@@ -73,12 +73,12 @@ export function ComebackFlowCard({
         <div className="flex flex-col items-center text-center">
           <CircularProgressRing
             value={solidPct}
-            size={104}
+            size={84}
             strokeWidth={9}
             color="#9CE840"
             trackColor="#F1F2F6"
             label={`${solidPct}%`}
-            textClassName="text-[20px] font-extrabold text-[#18181B] -mt-3"
+            textClassName="text-[16px] font-extrabold text-[#18181B] -mt-3"
           />
           <span className="-mt-9 text-[12px] font-semibold text-zinc-500 pointer-events-none">
             Solid
@@ -89,12 +89,12 @@ export function ComebackFlowCard({
         <div className="flex flex-col items-center text-center">
           <CircularProgressRing
             value={rustyPct}
-            size={104}
+            size={84}
             strokeWidth={9}
             color="#E84C9A"
             trackColor="#F1F2F6"
             label={`${rustyPct}%`}
-            textClassName="text-[20px] font-extrabold text-[#18181B] -mt-3"
+            textClassName="text-[16px] font-extrabold text-[#18181B] -mt-3"
           />
           <span className="-mt-9 text-[12px] font-semibold text-zinc-500 pointer-events-none">
             Rusty
@@ -105,12 +105,12 @@ export function ComebackFlowCard({
         <div className="flex flex-col items-center text-center">
           <CircularProgressRing
             value={fadedPct}
-            size={104}
+            size={84}
             strokeWidth={9}
             color="#A78BFA"
             trackColor="#F1F2F6"
             label={`${fadedPct}%`}
-            textClassName="text-[20px] font-extrabold text-[#18181B] -mt-3"
+            textClassName="text-[16px] font-extrabold text-[#18181B] -mt-3"
           />
           <span className="-mt-9 text-[12px] font-semibold text-zinc-500 pointer-events-none">
             Faded

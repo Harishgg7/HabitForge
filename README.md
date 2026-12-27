@@ -47,8 +47,14 @@ A public Next.js deployment now fails closed for paid routes until judge access 
 - `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`: a dedicated Upstash Redis database's REST configuration. The Vercel integration names KV_REST_API_URL and KV_REST_API_TOKEN also work.
 - `HF_GLOBAL_UNITS` and `HF_SESSION_UNITS`: shared and per-session weighted request ceilings (defaults 60 and 15). These are request units, **not** guaranteed Sarvam credit amounts. Set conservative ceilings and monitor actual provider spend. The global counter does not expire; raise the cap deliberately after reviewing spend.
 
-`POST /api/access` issues a signed, HttpOnly, short-lived cookie after the judge code is checked. Every paid route atomically reserves units in Redis before calling the provider; login, quota exhaustion, and quota service failure prevent paid calls. There is no public access code in application source. The local loopback workflow remains unaffected. The hosted flow has fixture coverage but requires real Redis configuration and deployment verification.
+`POST /api/access` issues a signed, HttpOnly, short-lived cookie after the judge code is checked. Every paid route atomically reserves units in Redis before calling the provider; login, quota exhaustion, and quota service failure prevent paid calls. There is no public access code in application source. The local loopback workflow remains unaffected. The hosted flow has fixture coverage. Verify a gated request separately to confirm provider and Redis connectivity.
 
 ### Weekly recap
 
 The Profile drawer can generate and download an English Bulbul voice report from the last seven days of dated local practice sessions and personal scans. It excludes sample scans and cannot reconstruct activity recorded before this upgrade. The clip duration varies. `POST /api/reports/weekly-voice` spends one request unit. The voice recall drawer also offers targeted audio after a weak Prism result.
+
+### First visit and study notes
+
+New visitors can start German or coding without an account, use hints, practise all six topics and check spoken answers themselves. Select Home to return to the skill picker. The recorded scan is labelled separately. Judge access enables live transcription on each of the three memory questions, confidence bars and targeted audio with a one-minute listen-and-recall timer.
+
+My notes converts pasted definitions and sentences to temporary recall cards in the browser. With live access, POST /api/notes submits a simple English PDF to Sarvam Document AI Parse after explicit selection and confirmation. No app storage of notes. Only upload material suitable for the provider's retention policy. Input is limited to 2 MiB, a simple 1–3 page tree and 12,000 output characters. Compressed object trees and complex PDFs may require printing selected pages to PDF or pasting text. The structural preflight is conservative, not a full parser. Hosted jobs reserve 10 units each regardless of file size, with the provider's 20-page Parse limit as the outer bound. Do not auto-retry timeouts. Document AI is fixture-tested.

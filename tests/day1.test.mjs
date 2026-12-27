@@ -261,6 +261,9 @@ test("built Next.js app serves dashboard, /api/status, /api/tracks, and blocks c
     assert.equal(homeRes.status, 200);
     const html = await homeRes.text();
     assert.ok(html.includes("HabitForge"));
+    assert.ok(html.includes("What will you practise?"));
+    assert.ok(html.includes("Use my notes"));
+    assert.ok(!html.includes('placeholder="Access code"'));
     assert.ok(!html.includes("test-only-sentinel"));
 
     const statusJson = await (await fetch(`${base}/api/status`)).json();

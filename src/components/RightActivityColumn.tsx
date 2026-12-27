@@ -38,16 +38,16 @@ export function RightActivityColumn({
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Dark Charcoal Weekly Activity Card */}
+      {/* Dark Charcoal Last 7 days Card */}
       <div className="rounded-[24px] bg-[#18181B] text-white p-5 flex flex-col justify-between gap-4 shadow-[0_8px_24px_rgba(24,24,27,0.1)]">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-[14.5px] font-bold tracking-tight">Weekly Activity</h2>
+          <h2 className="text-[14.5px] font-bold tracking-tight">Last 7 days</h2>
           <button
             type="button"
             onClick={onExpandActivity}
             className="inline-flex items-center gap-1 text-[11.5px] text-zinc-400 hover:text-zinc-200 cursor-pointer"
           >
-            <span>Week</span>
+            <span>Report</span>
             <ChevronDown className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -77,14 +77,14 @@ export function RightActivityColumn({
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-[#D9FA6D] shrink-0" />
               <div>
-                <p className="text-zinc-300 font-medium leading-none">Focused</p>
+                <p className="text-zinc-300 font-medium leading-none">Practice</p>
                 <p className="text-zinc-400 font-bold tabular-nums mt-0.5">{focusedShare}%</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-[#E84C9A] shrink-0" />
               <div>
-                <p className="text-zinc-300 font-medium leading-none">Comebacks</p>
+                <p className="text-zinc-300 font-medium leading-none">Scans</p>
                 <p className="text-zinc-400 font-bold tabular-nums mt-0.5">{comebackShare}%</p>
               </div>
             </div>
@@ -92,7 +92,7 @@ export function RightActivityColumn({
               <span className="w-2.5 h-2.5 rounded-full bg-[#A78BFA] shrink-0" />
               <div>
                 <p className="text-zinc-300 font-medium leading-none">Shielded</p>
-                <p className="text-zinc-400 font-bold tabular-nums mt-0.5">{shieldedShare}%</p>
+                <p className="text-zinc-400 font-bold tabular-nums mt-0.5">{isDemo ? shieldedShare+'%' : examShield ? 'On' : 'Off'}</p>
               </div>
             </div>
           </div>

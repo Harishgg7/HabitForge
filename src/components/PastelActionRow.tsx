@@ -9,6 +9,7 @@ interface PastelActionRowProps {
   refresherSubtitle: string;
   warmupTitle: string;
   warmupSubtitle: string;
+  live:boolean;
   hiddenFilter: "all" | "dsa" | "german" | "comeback" | "quicksave" | "shield";
   searchQuery: string;
   onOpenRefresher: () => void;
@@ -21,7 +22,7 @@ export function PastelActionRow({
   refresherSubtitle,
   warmupTitle,
   warmupSubtitle,
-  hiddenFilter,
+  hiddenFilter, live,
   searchQuery,
   onOpenRefresher,
   onOpenWarmup,
@@ -29,8 +30,8 @@ export function PastelActionRow({
 }: PastelActionRowProps) {
   const q = searchQuery.trim().toLowerCase();
   const dim = (text: string, matchesFilter: boolean) => {
-    if (q && !text.toLowerCase().includes(q)) return "opacity-45 scale-[0.98]";
-    if (!matchesFilter) return "opacity-60";
+    if (q && !text.toLowerCase().includes(q)) return "opacity-70";
+    
     return "opacity-100";
   };
 
@@ -112,16 +113,16 @@ export function PastelActionRow({
         <div className="mt-4 flex items-end justify-between gap-2">
           <div className="min-w-0">
             <h2 className="text-[16px] font-bold tracking-tight text-[#18181B] truncate">
-              Voice Check-In
+              {live ? "Voice Check-In" : "Recall out loud"}
             </h2>
             <p className="text-[12px] font-medium text-zinc-700 mt-0.5 truncate">
-              Tamil / Hindi / Eng
+              {live ? "Tamil / Hindi / Eng" : "Self-check · No mic"}
             </p>
           </div>
           <button
             type="button"
             onClick={onOpenVoice}
-            aria-label="Open live Voice Check-In recorder"
+            aria-label={live ? "Open live Voice Check-In recorder" : "Start a spoken self-check"}
             className="w-11 h-11 rounded-full bg-[#18181B] text-white flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-transform shadow-sm cursor-pointer"
           >
             <Mic className="w-4 h-4" />
