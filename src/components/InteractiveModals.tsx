@@ -3,9 +3,14 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   Award,
+  Check,
   CheckCircle2,
+  Copy,
+  Crown,
   Flame,
+  Heart,
   Loader2,
+  Lock,
   Mic,
   Pause,
   Play,
@@ -13,6 +18,8 @@ import {
   Shield,
   Sparkles,
   Square,
+  Swords,
+  Timer,
   Volume2,
   X,
 } from "lucide-react";
@@ -20,18 +27,34 @@ import { NotesPractice } from "./NotesPractice";
 import { ScanMic } from "./ScanMic";
 import { tracks } from "../../habitforge.mjs";
 import {
+  BOSS_GAUNTLETS,
+  ChallengeStage,
+  computeLiveXp,
+  decodeDuelChallenge,
+  DuelChallenge,
+  encodeDuelChallenge,
+  FORGE_SKINS,
+  ForgeSkinId,
   ForgeState,
+  getEarnedBadges,
+  getLevelInfo,
+  getTopicHeat,
+  nextPractice,
   PrismTopicResult,
-  QUEST_BANK, nextPractice,
+  QUEST_BANK,
+  TOPIC_CHALLENGES,
   TrackId,
   weeklyActivity,
 } from "@/lib/forge-data";
+import { playForgeSound } from "@/lib/sound-fx";
+import { GlossyCrownIcon } from "./PastelIcons";
 
 export type ActiveModal =
   | null
   | { type: "notes" }
   | { type: "voice" }
-  | { type: "refresher"; topicId: string; initialTab?: "refresher" | "warmup" }
+  | { type: "refresher"; topicId: string; initialTab?: "refresher" | "warmup"; quickSprint?: boolean }
+  | { type: "boss"; trackId: TrackId }
   | { type: "scan" }
   | { type: "shield" }
   | { type: "profile"; tab?: "profile" | "squad" | "alerts" };
@@ -41,14 +64,32 @@ interface InteractiveModalsProps {
   onClose: () => void;
   state: ForgeState;
   apiConfigured: boolean | null;
-  onCompleteQuest: (topicId: string) => void;
+  onCompleteRun: (payload: {
+    topicId: string;
+    combo: number;
+    firstTryClears: number;
+    totalStages: number;
+    wasQuickSprint?: boolean;
+  }) => { xpEarned: number; reforged: boolean; leveledUp: boolean; newLevel: number };
+  onCompleteBoss: (
+    trackId: TrackId,
+    payload: { combo: number }
+  ) => { xpEarned: number; firstCrown: boolean; leveledUp: boolean; newLevel: number };
+  onNotesSessionComplete: (summary: {
+    masteredCount: number;
+    maxCombo: number;
+    deckCompleted: boolean;
+  }) => void;
   onOpenWarmup: (topicId: string) => void;
+  onOpenBoss: (trackId: TrackId) => void;
+  onAcceptDuel: (duel: DuelChallenge) => void;
   onApplyPrismResults: (results: PrismTopicResult[], isSample: boolean) => void;
   onSaveVoicePlan: (plan: { goal: string; plan: Array<{ title: string; task: string }> }) => void;
   onTogglePlanStep: (idx: number) => void;
   onVoiceCheckInSuccess: () => void;
   onToggleShield: (note?: string) => void;
   onToggleDemoShowcase: () => void;
+  onSelectSkin: (skin: ForgeSkinId) => void;
 }
 
 const LANGUAGES = [
@@ -63,48 +104,86 @@ export function InteractiveModals({
   onClose,
   state,
   apiConfigured,
-  onCompleteQuest,
+  onCompleteRun,
+  onCompleteBoss,
+  onNotesSessionComplete,
   onOpenWarmup,
+  onOpenBoss,
+  onAcceptDuel,
   onApplyPrismResults,
   onSaveVoicePlan,
   onTogglePlanStep,
   onVoiceCheckInSuccess,
   onToggleShield,
   onToggleDemoShowcase,
+  onSelectSkin,
 }: InteractiveModalsProps) {
   const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(()=>{
+  const scrollBox = useRef<HTMLDivElement>(null);
+  const soundEnabled = state.soundEnabled !== false;
+  useEffect(() => {
     if (!modal || !dialog.current) return;
     const el = dialog.current;
     el.showModal();
-    el.scrollTop = 0;
+    if (scrollBox.current) scrollBox.current.scrollTop = 0;
     const old = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    return ()=>{el.close(); document.body.style.overflow = old;};
-  },[modal]);
+    return () => {
+      el.close();
+      document.body.style.overflow = old;
+    };
+  }, [modal]);
   if (!modal) return null;
 
   return (
-    <dialog ref={dialog} aria-label="HabitForge practice" onCancel={onClose}
-      onClick={e=>{if(e.target===e.currentTarget) onClose();}}
-      className="forge-dialog m-auto w-full max-w-2xl max-h-[92dvh] overflow-y-auto bg-white text-zinc-900 rounded-[26px] shadow-2xl backdrop:bg-black/55 backdrop:backdrop-blur-xs">
-      <div className="p-4 sm:p-7">
-        {modal.type === "notes" && <NotesPractice live={!!apiConfigured} onClose={onClose}/>}
-        {(modal.type === "voice" || modal.type === "scan") && !apiConfigured ?
+    <dialog
+      ref={dialog}
+      aria-label="HabitForge practice"
+      onCancel={onClose}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="forge-dialog m-auto w-full max-w-2xl overflow-hidden bg-white text-zinc-900 rounded-[26px] shadow-2xl backdrop:bg-black/55 backdrop:backdrop-blur-xs"
+    >
+      <div ref={scrollBox} className="max-h-[90dvh] overflow-y-auto p-4 sm:p-7">
+        {modal.type === "notes" && (
+          <NotesPractice
+            live={!!apiConfigured}
+            soundEnabled={soundEnabled}
+            onClose={onClose}
+            onSessionComplete={onNotesSessionComplete}
+          />
+        )}
+        {(modal.type === "voice" || modal.type === "scan") && !apiConfigured ? (
           <div className="space-y-4">
-            <ModalHeader badge="FREE PRACTICE" badgeClass="bg-[#D9FA6D]" title="Try a recall check"
-              subtitle="Say your answer aloud, then check it yourself. Your microphone stays off. Live scoring requires judge access." onClose={onClose}/>
-            {tracks[state.activeTrack].topics.map(topic=><div key={topic.id} className="bg-zinc-50 rounded-2xl p-4 text-sm">
-              <p className="font-bold">{topic.question}</p>
-              <details className="mt-2"><summary className="cursor-pointer text-violet-800 font-bold">Check my answer</summary>
-                <p className="my-3">{topic.reference}</p>
-                <button onClick={()=>onOpenWarmup(topic.id)} className="rounded-full bg-zinc-900 text-white px-4 py-2">Practise this topic →</button>
-              </details>
-            </div>)}
-            <details><summary className="cursor-pointer text-sm font-bold">Watch a recorded 15s Prism scan</summary>
-              <video controls playsInline preload="none" className="w-full rounded-xl" src="/HabitForge-Prism-15s.mp4"/>
+            <ModalHeader
+              badge="FREE PRACTICE"
+              badgeClass="bg-[#D9FA6D]"
+              title="Try a recall check"
+              subtitle="Say your answer aloud, then check it yourself. Your microphone stays off. Live scoring requires judge access."
+              onClose={onClose}
+            />
+            {tracks[state.activeTrack].topics.map((topic) => (
+              <div key={topic.id} className="bg-zinc-50 rounded-2xl p-4 text-sm">
+                <p className="font-bold">{topic.question}</p>
+                <details className="mt-2">
+                  <summary className="cursor-pointer text-violet-800 font-bold">Check my answer</summary>
+                  <p className="my-3">{topic.reference}</p>
+                  <button
+                    onClick={() => onOpenWarmup(topic.id)}
+                    className="rounded-full bg-zinc-900 text-white px-4 py-2 cursor-pointer"
+                  >
+                    Practise this topic →
+                  </button>
+                </details>
+              </div>
+            ))}
+            <details>
+              <summary className="cursor-pointer text-sm font-bold">Watch a recorded 15s Prism scan</summary>
+              <video controls playsInline preload="none" className="w-full rounded-xl" src="/HabitForge-Prism-15s.mp4" />
             </details>
-          </div> : null}
+          </div>
+        ) : null}
         {modal.type === "voice" && apiConfigured && (
           <VoiceDrawerContent
             onClose={onClose}
@@ -119,14 +198,26 @@ export function InteractiveModals({
 
         {modal.type === "refresher" && (
           <RefresherQuestContent
-            key={modal.topicId}
+            key={`${modal.topicId}-${modal.quickSprint ? "sprint" : "std"}`}
             topicId={modal.topicId}
             initialTab={modal.initialTab || "refresher"}
+            quickSprint={!!modal.quickSprint}
             state={state}
             apiConfigured={apiConfigured}
             onClose={onClose}
             onNext={onOpenWarmup}
-            onCompleteQuest={onCompleteQuest}
+            onStartBoss={onOpenBoss}
+            onCompleteRun={onCompleteRun}
+          />
+        )}
+
+        {modal.type === "boss" && (
+          <BossTrialContent
+            key={`boss-${modal.trackId}`}
+            trackId={modal.trackId}
+            state={state}
+            onClose={onClose}
+            onCompleteBoss={onCompleteBoss}
           />
         )}
 
@@ -141,11 +232,7 @@ export function InteractiveModals({
         )}
 
         {modal.type === "shield" && (
-          <ExamShieldContent
-            state={state}
-            onClose={onClose}
-            onToggleShield={onToggleShield}
-          />
+          <ExamShieldContent state={state} onClose={onClose} onToggleShield={onToggleShield} />
         )}
 
         {modal.type === "profile" && (
@@ -155,6 +242,8 @@ export function InteractiveModals({
             apiConfigured={apiConfigured}
             onClose={onClose}
             onToggleDemoShowcase={onToggleDemoShowcase}
+            onSelectSkin={onSelectSkin}
+            onAcceptDuel={onAcceptDuel}
           />
         )}
       </div>
@@ -596,29 +685,339 @@ function SarvamAudioRefresher({ topicIds, apiConfigured, initialLanguage = "en-I
   </section>;
 }
 
+function StageArena({
+  stages,
+  soundEnabled,
+  heartsLimit,
+  onClearAll,
+  onFailBoss,
+}: {
+  stages: ChallengeStage[];
+  soundEnabled: boolean;
+  heartsLimit?: number;
+  onClearAll: (summary: { combo: number; firstTryClears: number }) => void;
+  onFailBoss?: () => void;
+}) {
+  const [stageIdx, setStageIdx] = useState(0);
+  const [wrongChoices, setWrongChoices] = useState<number[]>([]);
+  const [sequencePick, setSequencePick] = useState<number[]>([]);
+  const [sequenceWrong, setSequenceWrong] = useState(false);
+  const [stageCleared, setStageCleared] = useState(false);
+  const [combo, setCombo] = useState(0);
+  const [bestCombo, setBestCombo] = useState(0);
+  const [firstTryClears, setFirstTryClears] = useState(0);
+  const [hadMistakeThisStage, setHadMistakeThisStage] = useState(false);
+  const [hearts, setHearts] = useState(heartsLimit ?? 99);
+  const [finished, setFinished] = useState(false);
+
+  const stage = stages[stageIdx];
+
+  function advanceOrFinish(nextBestCombo: number, nextFirstTry: number) {
+    if (stageIdx + 1 >= stages.length) {
+      setFinished(true);
+      onClearAll({ combo: nextBestCombo, firstTryClears: nextFirstTry });
+    } else {
+      setStageIdx((i) => i + 1);
+      setWrongChoices([]);
+      setSequencePick([]);
+      setSequenceWrong(false);
+      setStageCleared(false);
+      setHadMistakeThisStage(false);
+    }
+  }
+
+  function recordHit() {
+    const clean = !hadMistakeThisStage;
+    const nextCombo = clean ? combo + 1 : 1;
+    const nextBest = Math.max(bestCombo, nextCombo);
+    const nextFirstTry = firstTryClears + (clean ? 1 : 0);
+    setCombo(nextCombo);
+    setBestCombo(nextBest);
+    setFirstTryClears(nextFirstTry);
+    setStageCleared(true);
+    playForgeSound(nextCombo >= 2 ? "combo" : "hit", soundEnabled);
+    return { nextBest, nextFirstTry };
+  }
+
+  function recordMiss() {
+    setCombo(0);
+    setHadMistakeThisStage(true);
+    playForgeSound("wrong", soundEnabled);
+    if (heartsLimit !== undefined) {
+      const nextHearts = hearts - 1;
+      setHearts(nextHearts);
+      if (nextHearts <= 0) {
+        onFailBoss?.();
+      }
+    }
+  }
+
+  if (finished) return null;
+
+  return (
+    <div className="space-y-4">
+      {/* Progress & Combo Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+        <div className="flex items-center gap-1.5">
+          {stages.map((_, i) => (
+            <span
+              key={i}
+              className={`h-2 rounded-full transition-all ${
+                i < stageIdx
+                  ? "w-7 bg-[#9CE840]"
+                  : i === stageIdx
+                    ? "w-9 bg-[#18181B]"
+                    : "w-5 bg-zinc-200"
+              }`}
+            />
+          ))}
+          <span className="ml-1 text-zinc-500 tabular-nums">
+            Stage {stageIdx + 1}/{stages.length}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {combo >= 2 && (
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#D9FA6D] text-[#18181B] font-extrabold">
+              <Flame className="w-3.5 h-3.5" />
+              {combo}× Combo
+            </span>
+          )}
+          {heartsLimit !== undefined && (
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FFE2EC] text-[#9D174D] font-extrabold">
+              {Array.from({ length: heartsLimit }, (_, i) => (
+                <Heart
+                  key={i}
+                  className={`w-3.5 h-3.5 ${i < hearts ? "fill-[#E84C9A] text-[#E84C9A]" : "text-rose-200"}`}
+                />
+              ))}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Stage Prompt Card */}
+      <div className="rounded-2xl bg-[#DFEAFF]/60 p-4 border border-[#BFD6FF]">
+        <p className="text-xs font-bold uppercase tracking-wider text-zinc-600">
+          {stage.kind === "sequence" ? "Sequence Puzzle" : "Choose one answer"}
+        </p>
+        <p className="text-base font-bold text-[#18181B] mt-1">{stage.prompt}</p>
+        {stage.kind === "sequence" && (
+          <p className="text-xs font-medium text-zinc-600 mt-1">{stage.instruction}</p>
+        )}
+      </div>
+
+      {stage.kind === "choice" ? (
+        <div key={stageIdx} className="space-y-2.5">
+          {stage.choices.map((choice, idx) => {
+            const isWrong = wrongChoices.includes(idx);
+            const isSolved = stageCleared && idx === stage.correctIndex;
+            return (
+              <button
+                key={`${stageIdx}-${choice}`}
+                type="button"
+                data-answer={isSolved ? "correct" : isWrong ? "retry" : "open"}
+                disabled={isWrong || stageCleared}
+                onClick={() => {
+                  if (idx === stage.correctIndex) {
+                    const { nextBest, nextFirstTry } = recordHit();
+                    if (stageIdx + 1 >= stages.length) {
+                      advanceOrFinish(nextBest, nextFirstTry);
+                    }
+                  } else {
+                    setWrongChoices((prev) => [...prev, idx]);
+                    recordMiss();
+                  }
+                }}
+                className={`w-full text-left px-4 py-3.5 rounded-2xl border text-sm font-semibold transition-all flex items-center gap-3 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B] ${
+                  isSolved
+                    ? "bg-[#D9FA6D] border-[#9CE840] text-[#18181B]"
+                    : isWrong
+                      ? "bg-rose-50 border-rose-200 text-rose-700 opacity-65"
+                      : "bg-white border-zinc-200 hover:border-[#18181B]"
+                }`}
+              >
+                <span className="w-7 h-7 rounded-full bg-zinc-100 text-xs font-extrabold flex items-center justify-center shrink-0">
+                  {String.fromCharCode(65 + idx)}
+                </span>
+                <span>{choice}</span>
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {/* Selected Slots */}
+          <div className="rounded-2xl bg-zinc-50 border border-dashed border-zinc-300 p-3 min-h-[56px] flex flex-wrap items-center gap-2">
+            {sequencePick.length === 0 ? (
+              <span className="text-xs text-zinc-400 font-medium">
+                Tap tiles below in the right order...
+              </span>
+            ) : (
+              sequencePick.map((itemIdx, pos) => (
+                <button
+                  key={`${itemIdx}-${pos}`}
+                  type="button"
+                  disabled={stageCleared}
+                  onClick={() => {
+                    setSequenceWrong(false);
+                    setSequencePick((prev) => prev.filter((_, p) => p !== pos));
+                    playForgeSound("tick", soundEnabled);
+                  }}
+                  className="px-3 py-1.5 rounded-full bg-[#18181B] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer hover:bg-zinc-700"
+                >
+                  <span className="w-4 h-4 rounded-full bg-[#D9FA6D] text-[#18181B] text-[10px] font-extrabold grid place-items-center">
+                    {pos + 1}
+                  </span>
+                  <span>{stage.items[itemIdx]}</span>
+                </button>
+              ))
+            )}
+          </div>
+
+          {/* Available Tiles */}
+          <div className="flex flex-wrap gap-2">
+            {stage.items.map((label, idx) => {
+              const picked = sequencePick.includes(idx);
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  disabled={picked || stageCleared}
+                  onClick={() => {
+                    setSequenceWrong(false);
+                    setSequencePick((prev) => [...prev, idx]);
+                    playForgeSound("tick", soundEnabled);
+                  }}
+                  className={`px-4 py-2.5 rounded-2xl border text-xs font-bold transition-all cursor-pointer ${
+                    picked
+                      ? "bg-zinc-100 border-zinc-200 text-zinc-400 opacity-50"
+                      : "bg-white border-zinc-200 text-[#18181B] hover:border-[#18181B] hover:bg-[#ECE3FF]/40"
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+
+          {!stageCleared && (
+            <div className="flex items-center justify-between gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setSequencePick([]);
+                  setSequenceWrong(false);
+                }}
+                className="text-xs font-bold text-zinc-500 hover:text-[#18181B] cursor-pointer"
+              >
+                Reset order
+              </button>
+              <button
+                type="button"
+                disabled={sequencePick.length !== stage.items.length}
+                onClick={() => {
+                  const ok = stage.correctOrder.every((val, i) => sequencePick[i] === val);
+                  if (ok) {
+                    const { nextBest, nextFirstTry } = recordHit();
+                    if (stageIdx + 1 >= stages.length) {
+                      advanceOrFinish(nextBest, nextFirstTry);
+                    }
+                  } else {
+                    setSequenceWrong(true);
+                    setSequencePick([]);
+                    recordMiss();
+                  }
+                }}
+                className="px-5 py-2.5 rounded-full bg-[#18181B] text-white text-xs font-bold disabled:opacity-40 cursor-pointer"
+              >
+                Check order →
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {(wrongChoices.length > 0 || sequenceWrong) && !stageCleared && (
+        <p
+          role="status"
+          className="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5"
+        >
+          Try again. Hint: {stage.explanation}
+        </p>
+      )}
+
+      {stageCleared && stageIdx + 1 < stages.length && (
+        <div className="rounded-2xl bg-[#D9FA6D]/45 border border-[#9CE840] p-3.5 flex items-center justify-between gap-3">
+          <div className="text-xs text-[#18181B]">
+            <p className="font-extrabold">Clean hit! {combo >= 2 ? `${combo}× Combo active` : ""}</p>
+            <p className="text-zinc-700 mt-0.5">{stage.explanation}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => advanceOrFinish(bestCombo, firstTryClears)}
+            className="px-4 py-2 rounded-full bg-[#18181B] text-white text-xs font-bold shrink-0 cursor-pointer"
+          >
+            Next stage →
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function RefresherQuestContent({
   topicId,
   initialTab,
+  quickSprint,
   state,
   apiConfigured,
   onClose,
-  onNext, onCompleteQuest,
+  onNext,
+  onStartBoss,
+  onCompleteRun,
 }: {
   topicId: string;
   initialTab: "refresher" | "warmup";
+  quickSprint: boolean;
   state: ForgeState;
   apiConfigured: boolean | null;
   onClose: () => void;
-  onNext:(id:string)=>void;
-  onCompleteQuest: (topicId: string) => void;
+  onNext: (id: string) => void;
+  onStartBoss: (trackId: TrackId) => void;
+  onCompleteRun: (payload: {
+    topicId: string;
+    combo: number;
+    firstTryClears: number;
+    totalStages: number;
+    wasQuickSprint?: boolean;
+  }) => { xpEarned: number; reforged: boolean; leveledUp: boolean; newLevel: number };
 }) {
   const quest = QUEST_BANK[topicId] || QUEST_BANK.traversal;
+  const stages = TOPIC_CHALLENGES[quest.id] || [
+    {
+      kind: "choice",
+      prompt: quest.question,
+      choices: quest.choices,
+      correctIndex: quest.correctIndex,
+      explanation: quest.explanation,
+    },
+  ];
+  const heatInfo = getTopicHeat(state, quest.id);
+  const soundEnabled = state.soundEnabled !== false;
+
   const [tab, setTab] = useState<"refresher" | "warmup">(initialTab);
   const [secondsLeft, setSecondsLeft] = useState(60);
   const [runningTimer, setRunningTimer] = useState(false);
+  const [sprintLeft, setSprintLeft] = useState(300);
   const [speaking, setSpeaking] = useState(false);
-  const [wrongChoices, setWrongChoices] = useState<number[]>([]);
-  const [clearedNow, setClearedNow] = useState(false);
+  const [runOutcome, setRunOutcome] = useState<{
+    xpEarned: number;
+    reforged: boolean;
+    leveledUp: boolean;
+    newLevel: number;
+    combo: number;
+  } | null>(null);
 
   useEffect(() => {
     if (!runningTimer) return;
@@ -627,6 +1026,14 @@ function RefresherQuestContent({
     }, 1000);
     return () => clearInterval(id);
   }, [runningTimer]);
+
+  useEffect(() => {
+    if (!quickSprint || runOutcome) return;
+    const id = setInterval(() => {
+      setSprintLeft((s) => (s > 0 ? s - 1 : 0));
+    }, 1000);
+    return () => clearInterval(id);
+  }, [quickSprint, runOutcome]);
 
   useEffect(() => {
     return () => {
@@ -651,22 +1058,44 @@ function RefresherQuestContent({
     window.speechSynthesis.speak(utter);
   }
 
-  const [alreadyWon] = useState(()=>state.wins.includes(quest.id));
-  const next = nextPractice(quest.trackId,state.wins,quest.id);
-  const done = state.wins.includes(next.id);
+  const [alreadyWon] = useState(() => state.wins.includes(quest.id));
+  const next = nextPractice(quest.trackId, state.wins, quest.id);
+  const trackAllDone = Object.values(QUEST_BANK)
+    .filter((q) => q.trackId === quest.trackId)
+    .every((q) => state.wins.includes(q.id) || q.id === quest.id);
   const feedback = useRef<HTMLDivElement>(null);
-  useEffect(()=>{if(clearedNow) feedback.current?.scrollIntoView({block:"nearest"});},[clearedNow]);
+  useEffect(() => {
+    if (runOutcome) feedback.current?.scrollIntoView({ block: "nearest" });
+  }, [runOutcome]);
 
   return (
     <div className="space-y-5">
       <ModalHeader
-        badge={tab === "refresher" ? "60-SECOND REFRESHER" : "QUICK PRACTICE"}
-        badgeClass={tab === "refresher" ? "bg-[#ECE3FF] text-[#18181B]" : "bg-[#DFEAFF] text-[#18181B]"}
+        badge={
+          quickSprint
+            ? `5M QUICK SAVE · ${Math.floor(sprintLeft / 60)}:${String(sprintLeft % 60).padStart(2, "0")}`
+            : heatInfo.needsReforge
+              ? "2× REFORGE BONUS ACTIVE"
+              : tab === "refresher"
+                ? "60-SECOND REFRESHER"
+                : "3-STAGE QUEST TRAIL"
+        }
+        badgeClass={
+          quickSprint
+            ? "bg-[#D9FA6D] text-[#18181B]"
+            : heatInfo.needsReforge
+              ? "bg-[#FFE2EC] text-[#9D174D]"
+              : tab === "refresher"
+                ? "bg-[#ECE3FF] text-[#18181B]"
+                : "bg-[#DFEAFF] text-[#18181B]"
+        }
         title={quest.title}
         subtitle={
-          alreadyWon
-            ? "Already cleared on this device (+30 XP earned). Replays keep recall sharp."
-            : "Choose an answer to earn 30 XP. You can retry as often as you like."
+          heatInfo.needsReforge
+            ? "Topic cooled down! Clear all 3 stages to Reforge it for +25 Comeback Bonus XP."
+            : alreadyWon
+              ? "Already forged on this device. Clear the 3-stage trail to build combos & Mastery Stars."
+              : "Clear all 3 stages to earn +30 Forge XP plus combo mastery bonuses."
         }
         onClose={onClose}
       />
@@ -688,13 +1117,13 @@ function RefresherQuestContent({
             tab === "warmup" ? "bg-white text-[#18181B] shadow-xs" : "text-zinc-500"
           }`}
         >
-          Try the question
+          Play 3-Stage Trail
         </button>
       </div>
 
       {tab === "refresher" ? (
         <div className="space-y-4">
-          {apiConfigured && <SarvamAudioRefresher topicIds={[quest.id]} apiConfigured={apiConfigured}/>}
+          {apiConfigured && <SarvamAudioRefresher topicIds={[quest.id]} apiConfigured={apiConfigured} />}
           <div className="rounded-[22px] bg-[#ECE3FF]/65 p-4 flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-zinc-600">
@@ -744,82 +1173,212 @@ function RefresherQuestContent({
               onClick={() => setTab("warmup")}
               className="px-5 py-2.5 rounded-full bg-[#18181B] text-white text-xs font-bold cursor-pointer"
             >
-              Try the question →
+              Launch 3-Stage Trail →
             </button>
           </div>
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="rounded-2xl bg-[#DFEAFF]/60 p-4 border border-[#BFD6FF]">
-            <p className="text-xs font-bold uppercase tracking-wider text-zinc-600">
-              Choose one answer
-            </p>
-            <p className="text-base font-bold text-[#18181B] mt-1">{quest.question}</p>
-          </div>
-
-          <div className="space-y-2.5">
-            {quest.choices.map((choice, idx) => {
-              const isWrong = wrongChoices.includes(idx);
-              const isSolved = clearedNow && idx === quest.correctIndex;
-              return (
-                <button
-                  key={choice}
-                  type="button"
-                  data-answer={isSolved ? "correct" : isWrong ? "retry" : "open"}
-                  disabled={isWrong || clearedNow}
-                  onClick={() => {
-                    if (idx === quest.correctIndex) {
-                      setClearedNow(true);
-                      onCompleteQuest(quest.id);
-                    } else {
-                      setWrongChoices((prev) => [...prev, idx]);
-                    }
-                  }}
-                  className={`w-full text-left px-4 py-3.5 rounded-2xl border text-sm font-semibold transition-all flex items-center gap-3 cursor-pointer ${
-                    isSolved
-                      ? "bg-[#D9FA6D] border-[#9CE840] text-[#18181B]"
-                      : isWrong
-                        ? "bg-rose-50 border-rose-200 text-rose-700 opacity-65"
-                        : "bg-white border-zinc-200 hover:border-[#18181B]"
-                  }`}
-                >
-                  <span className="w-7 h-7 rounded-full bg-zinc-100 text-xs font-extrabold flex items-center justify-center shrink-0">
-                    {String.fromCharCode(65 + idx)}
-                  </span>
-                  <span>{choice}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {wrongChoices.length > 0 && !clearedNow && (
-            <p role="status" className="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5">
-              Try again. Hint: {quest.explanation}
-            </p>
+          {!runOutcome && (
+            <StageArena
+              stages={stages}
+              soundEnabled={soundEnabled}
+              onClearAll={({ combo, firstTryClears }) => {
+                const outcome = onCompleteRun({
+                  topicId: quest.id,
+                  combo,
+                  firstTryClears,
+                  totalStages: stages.length,
+                  wasQuickSprint: quickSprint,
+                });
+                playForgeSound(outcome.reforged ? "reforge" : "chest", soundEnabled);
+                setRunOutcome({ ...outcome, combo });
+              }}
+            />
           )}
 
-          {clearedNow && (
-            <div ref={feedback} role="status" className="forge-success relative rounded-2xl bg-[#D9FA6D]/45 border border-[#9CE840] p-4 space-y-2">
-              <p className="text-sm font-extrabold text-[#18181B]">
-                {!alreadyWon && <span aria-hidden="true" className="forge-burst">
-                  {Array.from({length:14},(_,i)=><i key={i} style={{
-                    "--angle": (i*26-170)+"deg",
-                    "--reach": (36+(i%4)*12)+"px",
-                    backgroundColor:["#8246ee","#f0458f","#2584ed","#76bb17"][i%4]
-                  } as React.CSSProperties}/>)}
-                </span>}
-                {alreadyWon ? "Practice Complete!" : "Quest Cleared! +30 Forge XP"}
-              </p>
-              <p className="text-xs text-zinc-700">{quest.explanation}</p>
-              <p className="text-xs font-semibold text-zinc-800 pt-1">
+          {runOutcome && (
+            <div
+              ref={feedback}
+              role="status"
+              className="forge-success relative rounded-2xl bg-[#D9FA6D]/55 border border-[#9CE840] p-5 space-y-3"
+            >
+              <span aria-hidden="true" className="forge-burst">
+                {Array.from({ length: 14 }, (_, i) => (
+                  <i
+                    key={i}
+                    style={
+                      {
+                        "--angle": i * 26 - 170 + "deg",
+                        "--reach": 36 + (i % 4) * 12 + "px",
+                        backgroundColor: ["#8246ee", "#f0458f", "#2584ed", "#76bb17"][i % 4],
+                      } as React.CSSProperties
+                    }
+                  />
+                ))}
+              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-base font-extrabold text-[#18181B]">
+                  {runOutcome.reforged
+                    ? `Topic Reforged! +${runOutcome.xpEarned} Forge XP`
+                    : quickSprint
+                      ? `Streak Saved! +${runOutcome.xpEarned} Forge XP`
+                      : `Trail Cleared! +${runOutcome.xpEarned} Forge XP`}
+                </p>
+                {runOutcome.combo >= 2 && (
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#18181B] text-[#D9FA6D] text-[11px] font-extrabold">
+                    {runOutcome.combo}× Combo
+                  </span>
+                )}
+                {runOutcome.leveledUp && (
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#ECE3FF] text-[#5B21B6] text-[11px] font-extrabold">
+                    Level {runOutcome.newLevel} Reached!
+                  </span>
+                )}
+              </div>
+              <p className="text-xs font-semibold text-zinc-800">
                 Try this next · {quest.warmupTask}
               </p>
-              <div className="flex flex-wrap gap-3 text-sm font-bold">
-                {!done && <button className="bg-zinc-900 text-white rounded-full px-4 py-3" onClick={()=>onNext(next.id)}>Next question →</button>}
-                <button className="underline py-2" onClick={onClose}>{done ? "Track complete! See progress" : "See my progress"}</button>
+              <div className="flex flex-wrap gap-3 text-sm font-bold pt-1">
+                {trackAllDone ? (
+                  <button
+                    type="button"
+                    className="bg-[#18181B] text-[#D9FA6D] rounded-full px-4 py-2.5 inline-flex items-center gap-1.5 cursor-pointer"
+                    onClick={() => onStartBoss(quest.trackId)}
+                  >
+                    <Crown className="w-4 h-4" />
+                    Challenge Track Boss →
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="bg-zinc-900 text-white rounded-full px-4 py-2.5 cursor-pointer"
+                    onClick={() => onNext(next.id)}
+                  >
+                    Next topic →
+                  </button>
+                )}
+                <button type="button" className="underline py-2 cursor-pointer" onClick={onClose}>
+                  See my progress
+                </button>
               </div>
             </div>
           )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function BossTrialContent({
+  trackId,
+  state,
+  onClose,
+  onCompleteBoss,
+}: {
+  trackId: TrackId;
+  state: ForgeState;
+  onClose: () => void;
+  onCompleteBoss: (
+    trackId: TrackId,
+    payload: { combo: number }
+  ) => { xpEarned: number; firstCrown: boolean; leveledUp: boolean; newLevel: number };
+}) {
+  const boss = BOSS_GAUNTLETS[trackId];
+  const soundEnabled = state.soundEnabled !== false;
+  const [secondsLeft, setSecondsLeft] = useState(75);
+  const [failed, setFailed] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
+  const [outcome, setOutcome] = useState<{
+    xpEarned: number;
+    firstCrown: boolean;
+    leveledUp: boolean;
+    newLevel: number;
+    combo: number;
+  } | null>(null);
+
+  useEffect(() => {
+    if (outcome || failed) return;
+    const id = setInterval(() => {
+      setSecondsLeft((s) => {
+        if (s <= 1) {
+          setFailed(true);
+          playForgeSound("wrong", soundEnabled);
+          return 0;
+        }
+        return s - 1;
+      });
+    }, 1000);
+    return () => clearInterval(id);
+  }, [outcome, failed, soundEnabled, retryKey]);
+
+  return (
+    <div className="space-y-5">
+      <ModalHeader
+        badge={`${boss.badge} · ${secondsLeft}s`}
+        badgeClass="bg-[#18181B] text-[#D9FA6D]"
+        title={boss.title}
+        subtitle={boss.subtitle}
+        onClose={onClose}
+      />
+
+      {!outcome && !failed && (
+        <StageArena
+          key={retryKey}
+          stages={boss.stages}
+          soundEnabled={soundEnabled}
+          heartsLimit={3}
+          onFailBoss={() => setFailed(true)}
+          onClearAll={({ combo }) => {
+            const res = onCompleteBoss(trackId, { combo });
+            playForgeSound("levelup", soundEnabled);
+            setOutcome({ ...res, combo });
+          }}
+        />
+      )}
+
+      {failed && (
+        <div className="rounded-3xl bg-[#FFE2EC] border border-[#F9A8D4] p-5 space-y-3">
+          <p className="text-base font-extrabold text-[#9D174D]">
+            Boss Held the Gate!
+          </p>
+          <p className="text-xs text-zinc-700">
+            You ran out of Forge Hearts or time. Catch a breath and challenge again—no XP is lost.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setFailed(false);
+              setSecondsLeft(75);
+              setRetryKey((k) => k + 1);
+            }}
+            className="px-5 py-2.5 rounded-full bg-[#18181B] text-white text-xs font-bold cursor-pointer"
+          >
+            Retry Boss Gauntlet →
+          </button>
+        </div>
+      )}
+
+      {outcome && (
+        <div className="forge-success relative rounded-3xl bg-[#18181B] text-white p-6 space-y-3">
+          <div className="flex items-center gap-3">
+            <GlossyCrownIcon className="w-12 h-12 shrink-0" />
+            <div>
+              <p className="text-lg font-extrabold text-[#D9FA6D]">
+                {outcome.firstCrown ? "Boss Crown Claimed!" : "Boss Gauntlet Cleared!"} +{outcome.xpEarned} XP
+              </p>
+              <p className="text-xs text-zinc-300">
+                Best combo {outcome.combo}× · {secondsLeft}s remaining
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-5 py-2.5 rounded-full bg-[#D9FA6D] text-[#18181B] text-xs font-extrabold cursor-pointer"
+          >
+            Return to Dashboard →
+          </button>
         </div>
       )}
     </div>
@@ -1054,14 +1613,15 @@ function ExamShieldContent({
   onToggleShield: (note?: string) => void;
 }) {
   const [note, setNote] = useState(state.shieldNote || "Semester exams week");
+  const charges = state.shieldCharges ?? 1;
 
   return (
     <div className="space-y-5">
       <ModalHeader
-        badge="PAUSE FOR LIFE · EXAM SHIELD"
+        badge={`PAUSE FOR LIFE · ${charges} SHIELD CHARGE${charges === 1 ? "" : "S"}`}
         badgeClass="bg-[#DFEAFF] text-[#1D4ED8]"
         title={state.examShield ? "Exam Shield is Protecting Your Streak" : "Freeze Your Streak Without Guilt"}
-        subtitle="Life happens—exams, sprints, or travel won't reset your momentum."
+        subtitle="Earn extra Shield Charges from 3-day streak milestones and Daily Forge Chests."
         onClose={onClose}
       />
 
@@ -1071,10 +1631,10 @@ function ExamShieldContent({
         </div>
         <div>
           <p className="text-sm font-bold text-[#18181B]">
-            Current Streak: {state.streak} day{state.streak === 1 ? "" : "s"}
+            Current Streak: {state.streak} day{state.streak === 1 ? "" : "s"} · Charges available: {charges}
           </p>
           <p className="text-xs text-zinc-600 mt-0.5">
-            Activating Exam Shield adds the blue Shield badge to your Week Challenge and freezes streak decay on this browser.
+            Activating Exam Shield adds the blue Shield badge to your Week Challenge, freezes streak decay, and pauses topic heat cooling.
           </p>
         </div>
       </div>
@@ -1124,91 +1684,334 @@ function ProfileAndSquadContent({
   apiConfigured,
   onClose,
   onToggleDemoShowcase,
+  onSelectSkin,
+  onAcceptDuel,
 }: {
   state: ForgeState;
   tab: "profile" | "squad" | "alerts";
   apiConfigured: boolean | null;
   onClose: () => void;
   onToggleDemoShowcase: () => void;
+  onSelectSkin: (skin: ForgeSkinId) => void;
+  onAcceptDuel: (duel: DuelChallenge) => void;
 }) {
-  const [report, setReport] = useState<{audio:string; text:string} | null>(null);
+  const [report, setReport] = useState<{ audio: string; text: string } | null>(null);
   const [reportUrl, setReportUrl] = useState("");
   const [reportBusy, setReportBusy] = useState(false);
   const [reportError, setReportError] = useState("");
+
+  const [alias, setAlias] = useState("ForgePlayer");
+  const [duelTrack, setDuelTrack] = useState<TrackId>(state.activeTrack);
+  const [copiedDuel, setCopiedDuel] = useState(false);
+  const [pasteToken, setPasteToken] = useState("");
+  const [duelError, setDuelError] = useState("");
+
   const week = weeklyActivity(state);
-  useEffect(()=>{
-    if (!report) {setReportUrl("");return;}
-    const url=URL.createObjectURL(new Blob([Uint8Array.from(atob(report.audio), c=>c.charCodeAt(0))], {type:"audio/wav"}));
-    setReportUrl(url); return ()=>URL.revokeObjectURL(url);
-  },[report]);
-  async function generateReport(){
-    setReportBusy(true);setReportError("");setReport(null);
-    try{const res=await fetch("/api/reports/weekly-voice",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(week)});const data=await res.json();if(!res.ok)throw new Error(data.error);setReport(data);}
-    catch(error){setReportError(error instanceof Error?error.message:"Unable to generate report.");}finally{setReportBusy(false);}
+  const xp = computeLiveXp(state);
+  const levelInfo = getLevelInfo(xp);
+  const activeSkin: ForgeSkinId = state.activeSkin || "obsidian";
+  const badges = getEarnedBadges(state);
+
+  useEffect(() => {
+    if (!report) {
+      setReportUrl("");
+      return;
+    }
+    const url = URL.createObjectURL(
+      new Blob([Uint8Array.from(atob(report.audio), (c) => c.charCodeAt(0))], { type: "audio/wav" })
+    );
+    setReportUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [report]);
+
+  async function generateReport() {
+    setReportBusy(true);
+    setReportError("");
+    setReport(null);
+    try {
+      const res = await fetch("/api/reports/weekly-voice", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(week),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      setReport(data);
+    } catch (error) {
+      setReportError(error instanceof Error ? error.message : "Unable to generate report.");
+    } finally {
+      setReportBusy(false);
+    }
   }
-  const badges = [
-    { name: "First Spark", desc: "Clear your first quest", won: state.wins.length > 0 },
-    { name: "DSA Explorer", desc: "Clear all 3 DSA topics", won: ["traversal", "bst", "graphs"].every((id) => state.wins.includes(id)) },
-    { name: "German Voice", desc: "Clear all 3 German topics", won: ["greetings", "introductions", "numbers"].every((id) => state.wins.includes(id)) },
-    { name: "Prism Calibrated", desc: "Complete a live Sarvam Prism scan", won: state.scans > 0 },
-    { name: "Shield Bearer", desc: "Protect a streak with Exam Shield", won: state.examShield },
-  ];
+
+  function copyDuelLink() {
+    const token = encodeDuelChallenge({
+      challenger: alias.trim() || "ForgePlayer",
+      track: duelTrack,
+      xp,
+      level: levelInfo.level,
+      bestCombo: state.bestCombo || 0,
+      bossCleared: (state.bossClears || []).includes(duelTrack),
+    });
+    const url = `${window.location.origin}/?duel=${token}`;
+    void navigator.clipboard?.writeText(url);
+    setCopiedDuel(true);
+    setTimeout(() => setCopiedDuel(false), 2500);
+  }
 
   return (
     <div className="space-y-5">
       <ModalHeader
-        badge={tab === "squad" ? "SQUAD & SYNC ROADMAP" : tab === "alerts" ? "COMEBACK ALERTS" : "LEARNER PROFILE"}
+        badge={
+          tab === "squad"
+            ? "FORGE DUELS & SQUAD"
+            : tab === "alerts"
+              ? "COMEBACK ALERTS"
+              : `LV.${levelInfo.level} · ${levelInfo.title.toUpperCase()}`
+        }
         badgeClass="bg-[#FFE2EC] text-[#9D174D]"
-        title={tab === "squad" ? "Local Mode & Squad Preview" : "Your progress"}
+        title={tab === "squad" ? "Challenge Friends & Squad Duels" : "Your Forge Profile"}
         subtitle={
           tab === "squad"
-            ? "Progress is currently saved locally in your browser; multi-user Squad sync requires a cloud database."
-            : "Local milestones and Sarvam API readiness on this machine."
+            ? "Progress saves locally in your browser; generate a shareable Duel Link to challenge friends head-to-head."
+            : `${xp.toLocaleString()} XP · ${levelInfo.xpToNext} XP to ${levelInfo.nextTitle}`
         }
         onClose={onClose}
       />
 
-      <div className="rounded-2xl bg-zinc-50 border border-zinc-100 p-4 flex items-center justify-between gap-3">
-        <div>
-          <p className="text-sm font-bold text-[#18181B]">
-            {state.demoShowcase ? "Sample Showcase Active" : "Live Browser Progress Active"}
-          </p>
-          <p className="text-xs text-zinc-500">
-            {apiConfigured
-              ? "Live Sarvam features are enabled."
-              : "Live AI is disabled. Return to the dashboard to check access."}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={onToggleDemoShowcase}
-          className="px-4 py-2 rounded-full bg-[#18181B] text-white text-xs font-bold shrink-0 cursor-pointer"
-        >
-          {state.demoShowcase ? "Show my progress" : "Preview Demo Stats"}
-        </button>
-      </div>
-
-        {tab === "profile" && <section className="rounded-2xl bg-[#ECE3FF] p-4 space-y-3"><h3 className="font-extrabold">Weekly Voice Report</h3><p className="text-xs text-zinc-600">Last seven days of recorded local activity (excluding sample scans). Tracking begins with this upgrade.</p><div className="grid grid-cols-3 gap-2 text-center"><div><strong>{week.activeDays}</strong><p className="text-xs">Active days</p></div><div><strong>{week.quests}</strong><p className="text-xs">Practices</p></div><div><strong>{week.scans}</strong><p className="text-xs">Recall scans</p></div></div><button type="button" onClick={generateReport} disabled={reportBusy || apiConfigured !== true || !!report} className="bg-[#18181B] text-white px-4 py-2 rounded-full text-xs font-bold disabled:opacity-45">{reportBusy?"Generating…":report?"Report ready":"Listen to weekly recap"}</button>{reportError&&<p role="alert" className="text-xs text-rose-700">{reportError}</p>}{report&&reportUrl&&<div className="space-y-2"><audio controls className="w-full" src={reportUrl}/><a href={reportUrl} download="habitforge-weekly-report.wav" className="text-xs font-bold underline">Download audio</a><p className="text-xs">{report.text}</p></div>}</section>}
-        <div className="space-y-2">
-        {badges.map((b) => (
-          <div
-            key={b.name}
-            className={`rounded-2xl p-3.5 border flex items-center justify-between gap-3 ${
-              b.won ? "bg-[#D9FA6D]/35 border-[#9CE840]" : "bg-white border-zinc-100 opacity-70"
-            }`}
-          >
-            <div className="flex items-center gap-3">
-              <div className={`w-9 h-9 rounded-full flex items-center justify-center ${b.won ? "bg-[#18181B] text-[#D9FA6D]" : "bg-zinc-100 text-zinc-400"}`}>
-                <Award className="w-4 h-4" />
-              </div>
-              <div>
-                <p className="text-sm font-bold text-[#18181B]">{b.name}</p>
-                <p className="text-xs text-zinc-500">{b.desc}</p>
+      {tab === "squad" ? (
+        <div className="space-y-4">
+          <div className="rounded-3xl bg-[#18181B] text-white p-5 space-y-3">
+            <div className="flex items-center gap-2.5">
+              <Swords className="w-5 h-5 text-[#D9FA6D]" />
+              <h3 className="font-extrabold text-base">Send a Shareable Forge Duel</h3>
+            </div>
+            <p className="text-xs text-zinc-300">
+              Encode your current Rank, Combo, and Track into a zero-login link so a friend can take on the Track Boss and try to beat your XP.
+            </p>
+            <div className="grid sm:grid-cols-2 gap-2.5">
+              <input
+                type="text"
+                maxLength={24}
+                value={alias}
+                onChange={(e) => setAlias(e.target.value)}
+                aria-label="Your challenger alias"
+                placeholder="Your name or handle"
+                className="rounded-2xl bg-[#27272C] border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500"
+              />
+              <div className="grid grid-cols-2 p-1 rounded-2xl bg-[#27272C]">
+                {(["dsa", "german"] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setDuelTrack(t)}
+                    className={`rounded-xl py-2 text-xs font-bold cursor-pointer ${
+                      duelTrack === t ? "bg-[#D9FA6D] text-[#18181B]" : "text-zinc-300"
+                    }`}
+                  >
+                    {t === "dsa" ? "DSA Boss" : "German Boss"}
+                  </button>
+                ))}
               </div>
             </div>
-            <span className="text-xs font-bold text-[#18181B]">{b.won ? "Unlocked" : "Locked"}</span>
+            <button
+              type="button"
+              onClick={copyDuelLink}
+              className="w-full py-2.5 px-4 rounded-full bg-[#D9FA6D] text-[#18181B] text-xs font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer hover:brightness-95"
+            >
+              {copiedDuel ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+              {copiedDuel ? "Duel Link Copied to Clipboard!" : "Copy Challenge Link"}
+            </button>
           </div>
-        ))}
+
+          <div className="rounded-3xl bg-zinc-50 border border-zinc-200 p-4 space-y-2.5">
+            <h3 className="text-sm font-extrabold text-[#18181B]">Paste a Friend&apos;s Duel Link</h3>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={pasteToken}
+                onChange={(e) => {
+                  setPasteToken(e.target.value);
+                  setDuelError("");
+                }}
+                placeholder="Paste https://.../?duel=... or duel code"
+                className="flex-1 rounded-2xl border border-zinc-200 bg-white px-3.5 py-2 text-xs"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const decoded = decodeDuelChallenge(pasteToken);
+                  if (!decoded) {
+                    setDuelError("Invalid duel link or code.");
+                    return;
+                  }
+                  onAcceptDuel(decoded);
+                }}
+                className="px-4 py-2 rounded-full bg-[#18181B] text-white text-xs font-bold cursor-pointer"
+              >
+                Accept →
+              </button>
+            </div>
+            {duelError && <p className="text-xs text-rose-700 font-semibold">{duelError}</p>}
+          </div>
+        </div>
+      ) : (
+        <>
+          {/* Level Progress & Stats */}
+          <div className="rounded-3xl bg-[#18181B] text-white p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <p className="text-xs font-bold text-[#D9FA6D]">
+                  Level {levelInfo.level} · {levelInfo.title}
+                </p>
+                <p className="text-xs text-zinc-400 mt-0.5">
+                  Best combo: {state.bestCombo || 0}× · Boss Crowns: {(state.bossClears || []).length}/2
+                </p>
+              </div>
+              <span className="text-sm font-extrabold tabular-nums">{xp.toLocaleString()} XP</span>
+            </div>
+            <div className="h-2 rounded-full bg-white/10 overflow-hidden">
+              <div className="h-full bg-[#D9FA6D] transition-all" style={{ width: `${levelInfo.pct}%` }} />
+            </div>
+          </div>
+
+          {/* Unlockable Forge Skins */}
+          <div className="space-y-2">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-zinc-500">
+              Forge Companion Skins
+            </h3>
+            <div className="grid sm:grid-cols-3 gap-2">
+              {FORGE_SKINS.map((skin) => {
+                const unlocked = levelInfo.level >= skin.unlockLevel;
+                const selected = activeSkin === skin.id;
+                return (
+                  <button
+                    key={skin.id}
+                    type="button"
+                    disabled={!unlocked}
+                    onClick={() => onSelectSkin(skin.id)}
+                    className={`rounded-2xl p-3 border text-left transition-all flex flex-col gap-1.5 ${
+                      selected
+                        ? "border-[#18181B] bg-[#ECE3FF]/50 cursor-pointer"
+                        : unlocked
+                          ? "border-zinc-200 bg-white hover:border-zinc-400 cursor-pointer"
+                          : "border-zinc-100 bg-zinc-50 opacity-60 cursor-not-allowed"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className={`w-6 h-6 rounded-full bg-gradient-to-br ${skin.swatch}`} />
+                      {!unlocked ? (
+                        <Lock className="w-3.5 h-3.5 text-zinc-400" />
+                      ) : selected ? (
+                        <span className="text-[10px] font-extrabold text-[#18181B]">Active</span>
+                      ) : null}
+                    </div>
+                    <p className="text-xs font-extrabold text-[#18181B]">{skin.name}</p>
+                    <p className="text-[10.5px] text-zinc-500 leading-snug">{skin.desc}</p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="rounded-2xl bg-zinc-50 border border-zinc-100 p-4 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-bold text-[#18181B]">
+                {state.demoShowcase ? "Sample Showcase Active" : "Live Browser Progress Active"}
+              </p>
+              <p className="text-xs text-zinc-500">
+                {apiConfigured
+                  ? "Live Sarvam features are enabled."
+                  : "Live AI is disabled. Return to the dashboard to check access."}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onToggleDemoShowcase}
+              className="px-4 py-2 rounded-full bg-[#18181B] text-white text-xs font-bold shrink-0 cursor-pointer"
+            >
+              {state.demoShowcase ? "Show my progress" : "Preview Demo Stats"}
+            </button>
+          </div>
+
+          {tab === "profile" && (
+            <section className="rounded-2xl bg-[#ECE3FF] p-4 space-y-3">
+              <h3 className="font-extrabold">Weekly Voice Report</h3>
+              <p className="text-xs text-zinc-600">
+                Last seven days of recorded local activity (excluding sample scans). Tracking begins with this upgrade.
+              </p>
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <div>
+                  <strong>{week.activeDays}</strong>
+                  <p className="text-xs">Active days</p>
+                </div>
+                <div>
+                  <strong>{week.quests}</strong>
+                  <p className="text-xs">Practices</p>
+                </div>
+                <div>
+                  <strong>{week.scans}</strong>
+                  <p className="text-xs">Recall scans</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={generateReport}
+                disabled={reportBusy || apiConfigured !== true || !!report}
+                className="bg-[#18181B] text-white px-4 py-2 rounded-full text-xs font-bold disabled:opacity-45 cursor-pointer"
+              >
+                {reportBusy ? "Generating…" : report ? "Report ready" : "Listen to weekly recap"}
+              </button>
+              {reportError && (
+                <p role="alert" className="text-xs text-rose-700">
+                  {reportError}
+                </p>
+              )}
+              {report && reportUrl && (
+                <div className="space-y-2">
+                  <audio controls className="w-full" src={reportUrl} />
+                  <a href={reportUrl} download="habitforge-weekly-report.wav" className="text-xs font-bold underline">
+                    Download audio
+                  </a>
+                  <p className="text-xs">{report.text}</p>
+                </div>
+              )}
+            </section>
+          )}
+        </>
+      )}
+
+      <div className="space-y-2">
+        <h3 className="text-xs font-extrabold uppercase tracking-wider text-zinc-500">
+          Achievements ({badges.filter((b) => b.won).length}/{badges.length})
+        </h3>
+        <div className="grid sm:grid-cols-2 gap-2">
+          {badges.map((b) => (
+            <div
+              key={b.name}
+              className={`rounded-2xl p-3 border flex items-center justify-between gap-2 ${
+                b.won ? "bg-[#D9FA6D]/35 border-[#9CE840]" : "bg-white border-zinc-100 opacity-70"
+              }`}
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div
+                  className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
+                    b.won ? "bg-[#18181B] text-[#D9FA6D]" : "bg-zinc-100 text-zinc-400"
+                  }`}
+                >
+                  {b.name === "Boss Conqueror" ? <Crown className="w-4 h-4" /> : <Award className="w-4 h-4" />}
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-[#18181B] truncate">{b.name}</p>
+                  <p className="text-[11px] text-zinc-500 truncate">{b.desc}</p>
+                </div>
+              </div>
+              <span className="text-[10.5px] font-bold text-[#18181B] shrink-0">
+                {b.won ? "Unlocked" : "Locked"}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

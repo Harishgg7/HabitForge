@@ -17,7 +17,10 @@ import {
   Star,
   Timer,
   Users,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
+import { ForgeSkinId, getLevelInfo } from "@/lib/forge-data";
 import { BrandFlameLogo } from "./PastelIcons";
 
 export type NavTab = "home" | "comeback" | "squad" | "voice" | "shield";
@@ -36,6 +39,10 @@ interface TopDarkHeaderProps {
   quickSave5m: boolean;
   hasUnreadScan: boolean;
   apiConfigured: boolean | null;
+  xp: number;
+  soundEnabled: boolean;
+  activeSkin: ForgeSkinId;
+  onToggleSound: () => void;
   onOpenNotifications: () => void;
   onOpenProfile: () => void;
 }
@@ -61,11 +68,20 @@ export function TopDarkHeader({
   quickSave5m,
   hasUnreadScan,
   apiConfigured,
+  xp,
+  soundEnabled,
+  activeSkin,
+  onToggleSound,
   onOpenNotifications,
   onOpenProfile,
 }: TopDarkHeaderProps) {
+  const levelInfo = getLevelInfo(xp);
+
   return (
-    <header className="bg-[#1E1E22] text-white px-4 sm:px-7 pt-5 pb-20 lg:pb-24 rounded-t-[28px]">
+    <header
+      data-skin={activeSkin}
+      className="forge-header bg-[#1E1E22] text-white px-4 sm:px-7 pt-5 pb-20 lg:pb-24 rounded-t-[28px]"
+    >
       {/* Row 1: Brand, Center Pill Nav, Right Controls */}
       <div className="flex items-center justify-between gap-3">
         <button
@@ -103,7 +119,29 @@ export function TopDarkHeader({
         </nav>
 
         {/* Right Controls */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenProfile}
+            className="hidden sm:inline-flex items-center gap-1.5 h-10 px-3 rounded-full bg-[#27272C] border border-white/[0.08] text-xs font-bold text-zinc-200 hover:bg-[#32323A] transition-colors cursor-pointer"
+            title={`${levelInfo.xpToNext} XP to ${levelInfo.nextTitle}`}
+          >
+            <span className="px-1.5 py-0.5 rounded-full bg-[#D9FA6D] text-[#18181B] text-[10.5px] font-extrabold tabular-nums">
+              Lv.{levelInfo.level}
+            </span>
+            <span className="hidden md:inline text-zinc-200">{levelInfo.title}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleSound}
+            aria-label={soundEnabled ? "Mute forge sound effects" : "Enable forge sound effects"}
+            title={soundEnabled ? "Sound FX On" : "Sound FX Muted"}
+            className="w-10 h-10 rounded-full bg-[#27272C] border border-white/[0.08] flex items-center justify-center text-zinc-300 hover:bg-[#32323A] transition-colors cursor-pointer"
+          >
+            {soundEnabled ? <Volume2 className="w-4 h-4 text-[#D9FA6D]" /> : <VolumeX className="w-4 h-4 text-zinc-500" />}
+          </button>
+
           <button
             type="button"
             onClick={onToggleDemoShowcase}

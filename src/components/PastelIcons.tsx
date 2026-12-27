@@ -25,25 +25,67 @@ export function BrandFlameLogo({ className = "w-7 h-7" }: { className?: string }
   );
 }
 
-export function GlossyFlameIcon({ className = "w-11 h-11" }: { className?: string }) {
+export function GlossyFlameIcon({
+  className = "w-11 h-11",
+  skin = "obsidian",
+}: {
+  className?: string;
+  skin?: "obsidian" | "frostfall" | "solar";
+}) {
+  const palette =
+    skin === "frostfall"
+      ? ["#BAE6FD", "#38BDF8", "#4F46E5", "#E0F2FE"]
+      : skin === "solar"
+        ? ["#FDE68A", "#F59E0B", "#E11D48", "#FEF3C7"]
+        : ["#FF9AD0", "#EC4899", "#BE185D", "#FFD5EB"];
+  const gradId = `pinkFlame-${skin}`;
   return (
     <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
       <defs>
-        <linearGradient id="pinkFlame" x1="12" y1="6" x2="36" y2="42" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FF9AD0" />
-          <stop offset="55%" stopColor="#EC4899" />
-          <stop offset="100%" stopColor="#BE185D" />
+        <linearGradient id={gradId} x1="12" y1="6" x2="36" y2="42" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor={palette[0]} />
+          <stop offset="55%" stopColor={palette[1]} />
+          <stop offset="100%" stopColor={palette[2]} />
         </linearGradient>
       </defs>
       <path
         d="M25.5 6C26 11.8 22 15.4 18.6 18.5 15 21.8 12 25.2 12 30.8 12 37.8 17.5 43 24.2 43 31 43 36.5 37.5 36.5 30.5 36.5 25.3 33.7 21 30.3 17.8 29.8 20.6 27.9 22.3 26.2 22.9 27.1 19 27 11.8 25.5 6Z"
-        fill="url(#pinkFlame)"
+        fill={`url(#${gradId})`}
       />
       <path
         d="M24 23.5c-3 2.5-4.8 5.2-4.8 8.3 0 3.1 2.4 5.7 5.3 5.7 3 0 5.3-2.4 5.3-5.5 0-3-1.9-5.8-5.8-8.5Z"
-        fill="#FFD5EB"
-        fillOpacity="0.9"
+        fill={palette[3]}
+        fillOpacity="0.92"
       />
+    </svg>
+  );
+}
+
+export function GlossyChestIcon({ className = "w-10 h-10" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+      <rect x="8" y="18" width="32" height="20" rx="5" fill="#F59E0B" />
+      <path d="M8 20c0-5 5-9 16-9s16 4 16 9v3H8v-3Z" fill="#FBBF24" />
+      <rect x="8" y="22" width="32" height="4" fill="#92400E" />
+      <rect x="20" y="20" width="8" height="9" rx="2.5" fill="#FEF3C7" stroke="#92400E" strokeWidth="2" />
+    </svg>
+  );
+}
+
+export function GlossyCrownIcon({ className = "w-10 h-10" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M8 34L11 16L19.5 24L24 12L28.5 24L37 16L40 34H8Z"
+        fill="#FACC15"
+        stroke="#B45309"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <rect x="9" y="34" width="30" height="5" rx="2.5" fill="#F59E0B" />
+      <circle cx="24" cy="11" r="2.5" fill="#FEF08A" />
+      <circle cx="11" cy="15" r="2" fill="#FEF08A" />
+      <circle cx="37" cy="15" r="2" fill="#FEF08A" />
     </svg>
   );
 }
