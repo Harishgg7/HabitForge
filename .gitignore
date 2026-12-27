@@ -2,6 +2,8 @@
 .env.*
 !.env.example
 node_modules/
+.next/
+out/
 data/
 *.log
 demo-recording.mp4

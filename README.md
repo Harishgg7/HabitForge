@@ -1,33 +1,54 @@
 # HabitForge
-**This year, for real—even after life gets in the way.**
 
-A voice-first study coach for the Sarvam AI Year-End Hackathon, Learn a New Skill track. Returning after semester exams? Check three topics and pick up at the one that needs the most practice.
+A voice-first study coach and comeback engine for the Sarvam AI Year-End Hackathon (Learn a New Skill). Restart after an interruption by checking recall and practicing weak concepts.
 
-## Try it
-- The public hosted preview uses local quizzes, XP and browser storage, and includes the recorded live Prism scan. Voice and live AI requests are intentionally disabled there. See [the hosted preview files](docs/) and [the verified 15-second Prism recording](docs/HabitForge-Prism-15s.mp4).
-- Download the project and open HabitForge.html for the offline quest map. Choose DSA or beginner German. Each trail has three interactive challenges. A first clear earns 30 XP, every 60 XP unlocks a level, and the trophy room tracks milestones. Replays are free. Progress stays in browser storage.
-- For live AI, install Node.js 22 or newer, copy .env.example to .env and set SARVAM_API_KEY locally. Keep .env private. On Windows run Start-HabitForge.cmd. Elsewhere run `npm start` and open the printed local URL. No dependencies to install.
-- Voice plan records up to 29 seconds. Sarvam Dictate transcribes a goal and Sarvam 105B proposes five 15-minute exercises. The plan is saved in this browser separately from the two preset trails.
-- Memory scan accepts typed answers or short clips. Saaras v4 transcribes speech in codemix mode. Sarvam Prism evaluates the three answers against study notes. Its choice probabilities and expected recall scores are different measures. These estimates cover only the answers supplied. Weak or uncertain areas get preset reminders and a practice challenge.
-- Use sample answers to test the scan. Samples earn no personal scan bonus. The first personal scan each day awards 20 XP. Use one consistent URL to keep your local progress.
+## Run locally
 
-## Recording
-On desktop Chrome, click Record 15s demo in the live app. Select Record 15s demo again and share only that tab. The recorder sends the three example answers to Prism and downloads a silent recording only after a successful scan within the recording window. Inspect the recording before sharing.
+- Install Node.js 22 or newer, then run `npm ci`.
+- Copy `.env.example` to a private `.env` and configure `SARVAM_API_KEY` to enable live AI. Never include `.env` in a commit or deployment artifact.
+- Run `npm run dev` and open `http://127.0.0.1:3000`. For production-style local use, run `npm run build` then `npm start`. On Windows, `Start-HabitForge.cmd` is also available.
+- The Next.js dashboard supports locally saved DSA/German practice, streaks, XP, Exam Shield, Quick Save, and an explicitly labelled Sample Showcase. GitHub Pages hosts the older static preview. Use the Next.js app for live AI.
+
+## Sarvam features
+
+- Dictate + 105B: speak a goal and generate five 15-minute practice tasks.
+- Saaras v4: transcribe spoken recall; Prism: assess submitted answers as solid, rusty or faded with calibrated probabilities and recall scores. Sample scans do not earn personal scan XP.
+- Bulbul v3 audio refreshers: listen to preset study notes and warm-up instructions for selected topics; the scan results offer audio for rusty/faded topics only. Mayura translates the notes for Tamil, Hindi, Telugu, Kannada and Malayalam; English skips translation. Provider responses are fixture-tested; fresh live audio verification is pending. Actual clip duration varies by topic and language.
+- The approved 15-second live Prism sample recording is available from the Comeback scan drawer (`public/HabitForge-Prism-15s.mp4`). It demonstrates a past live scan, not personal scoring in the browser.
 
 ## Development
-- `node build-preview.mjs` rebuilds the standalone HTML from public/ and the preset questions.
-- `node build-hosted-preview.mjs` prepares the static `docs/` directory for GitHub Pages or Vercel. It does not include the API key or backend.
-- `node --test tests/*.test.mjs` runs offline tests with provider fixtures.
-- `node verify-live.mjs` makes billable test requests using a synthetic study sheet and test sentence. Document AI and Bulbul are probes only. The document upload UI and audio refresher are future work.
-- The Node server bundles art.js, game.js and app.js in that order. It serves a fixed set of public files. Keep it bound to loopback. Add authentication and quotas before exposing live API endpoints publicly.
 
-## Routes
-- POST /api/goals/from-voice — raw browser audio to Dictate and Sarvam 105B
-- POST /api/transcribe — raw browser audio to Saaras
-- POST /api/comeback/scan-turn — JSON with track, topic and answer for one topic
-- POST /api/comeback/scan — JSON with track and answers indexed by topic ID
-- GET /api/tracks and GET /api/status — available trails and key presence
+- `npx tsc --noEmit` checks TypeScript.
+- `npm run build` compiles the Next.js application.
+- `npm test` runs provider fixtures, state tests and a local HTTP smoke test against the production build.
+- `node launch.mjs --check` tests local startup. Live provider verification consumes account credits; run only with owner approval.
+- Legacy files (`server.mjs`, `HabitForge.html`, `docs/`, `build-preview.mjs`, `build-hosted-preview.mjs`) are from the static prototype and are not the Next.js build workflow. The PRD/MVP describe the planned roadmap, not all shipped features.
 
-[Prism documentation](https://docs.sarvam.ai/api/token-factory/decisions-api) · [Speech](https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/rest-api)
+## API routes
 
-The PRD and MVP describe the wider roadmap. This version uses a local Node backend and browser storage. Hosted sync, automated reminders and weekly reports remain planned.
+- `POST /api/goals/from-voice`: browser audio to Dictate and 105B.
+- `POST /api/transcribe`: browser audio to Saaras.
+- `POST /api/comeback/scan-turn`: track, topic and answer for one recall assessment.
+- `POST /api/comeback/scan`: track and answers indexed by topic ID.
+- `POST /api/comeback/refresher`: JSON `topics` (one to three known topic IDs) and `language` (en-IN, ta-IN, hi-IN, te-IN, kn-IN, ml-IN); returns text and base64 WAV audio from Sarvam.
+- `GET /api/tracks`, `GET /api/status`: tracks and key configuration status.
+
+## Deployment safety
+
+Keep the local backend on loopback. Same-origin checks and payload caps are not sufficient authorization or global spending controls. Before enabling live provider calls on a publicly accessible deployment, implement authenticated access and durable request quotas (including a shared global limit). Do not publish credentials, private files or additional recordings. Obtain approval before deploying. GitHub Pages can only host static content; Vercel can host Next.js Route Handlers.
+
+### Protected hosted judge access
+
+A public Next.js deployment now fails closed for paid routes until judge access is configured. Set these server-only environment variables in Vercel:
+
+- `SARVAM_API_KEY`: the account's existing key.
+- `HF_JUDGE_CODE`: a randomly generated, private code (at least 16 characters); share only with authorized testers/judges, not on public social posts.
+- `HF_SESSION_SECRET`: a separate random signing secret (at least 32 characters).
+- `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`: a dedicated Upstash Redis database's REST configuration. The Vercel integration names KV_REST_API_URL and KV_REST_API_TOKEN also work.
+- `HF_GLOBAL_UNITS` and `HF_SESSION_UNITS`: shared and per-session weighted request ceilings (defaults 60 and 15). These are request units, **not** guaranteed Sarvam credit amounts. Set conservative ceilings and monitor actual provider spend. The global counter does not expire; raise the cap deliberately after reviewing spend.
+
+`POST /api/access` issues a signed, HttpOnly, short-lived cookie after the judge code is checked. Every paid route atomically reserves units in Redis before calling the provider; login, quota exhaustion, and quota service failure prevent paid calls. There is no public access code in application source. The local loopback workflow remains unaffected. The hosted flow has fixture coverage but requires real Redis configuration and deployment verification.
+
+### Weekly recap
+
+The Profile drawer can generate and download an English Bulbul voice report from the last seven days of dated local practice sessions and personal scans. It excludes sample scans and cannot reconstruct activity recorded before this upgrade. The clip duration varies. `POST /api/reports/weekly-voice` spends one request unit. The voice recall drawer also offers targeted audio after a weak Prism result.
