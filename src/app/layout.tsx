@@ -12,7 +12,7 @@ const plusJakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: "HabitForge — Voice Resolution Coach & Comeback Engine",
   description:
-    "Restart skills after interruptions with Sarvam Prism memory decay mapping, voice check-ins, and 5-minute warm-up quests.",
+    "Plan your day, track actual time and restart with a two-minute focus session.",
 };
 
 export default function RootLayout({

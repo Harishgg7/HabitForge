@@ -3,7 +3,8 @@
 import { Mic, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-export function ScanMic({ onText, onBusy, disabled, label }: {
+export function ScanMic({ onText, onBusy, disabled, label, prompt="Speak answer" }: {
+  prompt?:string;
   onText:(text:string)=>void; onBusy:(busy:boolean)=>void; disabled:boolean; label:string;
 }) {
   const [phase,setPhase] = useState<"idle"|"starting"|"recording"|"sending">("idle");
@@ -65,7 +66,7 @@ export function ScanMic({ onText, onBusy, disabled, label }: {
     <button type="button" disabled={!recording && (disabled || phase!=="idle")} onClick={speak}
       className="inline-flex gap-2 items-center rounded-full bg-[#D9FA6D] px-4 py-2.5 text-sm font-bold disabled:opacity-50">
       {recording ? <Square size={15}/> : <Mic size={15}/>}
-      {recording ? "Stop & transcribe" : phase==="starting" ? "Allow microphone…" : phase==="sending" ? "Transcribing…" : "Speak answer"}
+      {recording ? "Stop & transcribe" : phase==="starting" ? "Allow microphone…" : phase==="sending" ? "Transcribing…" : prompt}
       <span className="sr-only"> for {label}</span>
     </button>
     {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}

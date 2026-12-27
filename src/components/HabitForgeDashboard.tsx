@@ -12,6 +12,7 @@ import {
   syncDailyWindow,
   toggleExamShieldState,
 } from "@/lib/forge-data";
+import { MyDay } from "./MyDay";
 import { PracticeStart, PracticeList } from "./PracticeStart";
 import { ComebackFlowCard } from "./ComebackFlowCard";
 import { ActiveModal, InteractiveModals } from "./InteractiveModals";
@@ -24,6 +25,7 @@ const STORAGE_KEY = "habitforge-bento-v1";
 
 export function HabitForgeDashboard() {
   const [state, setState] = useState<ForgeState>(() => createInitialState());
+  const [day,setDay] = useState(true);
   const [welcome,setWelcome] = useState(true);
   const [hydrated, setHydrated] = useState(false);
   const [apiConfigured, setApiConfigured] = useState<boolean | null>(null);
@@ -128,7 +130,7 @@ export function HabitForgeDashboard() {
 
   function handleSelectNav(nav: NavTab) {
     setActiveNav(nav);
-    if (nav === "home") { setWelcome(true); return; }
+    if (nav === "home") { setDay(true); return; }
     if (nav === "comeback") setModal({ type: "scan" });
     else if (nav === "voice") setModal({ type: "voice" });
     else if (nav === "shield") setModal({ type: "shield" });
@@ -167,7 +169,9 @@ export function HabitForgeDashboard() {
   const judgeAccess = access?.accessRequired && !access.authorized && <details className="mt-4"><summary className="text-xs font-bold cursor-pointer text-zinc-600 py-2">Judge access · Unlock live AI</summary><section className="max-w-[1260px] mx-auto mb-3 p-4 rounded-2xl bg-white border border-zinc-200 flex flex-wrap gap-3 items-center justify-between"><div><h2 className="font-bold text-sm">Try live Sarvam AI</h2><p className="text-xs text-zinc-600">{access.accessReady ? "Enter the judge demo code. Local practice is available without it." : "Live judge access is being configured. Local practice remains available."}</p></div>{access.accessReady && <form onSubmit={unlock} className="flex flex-wrap items-center gap-2"><input type="password" aria-label="Judge access code" autoComplete="off" maxLength={256} value={code} onChange={e=>setCode(e.target.value)} className="min-w-0 max-w-full border rounded-xl px-3 py-2 text-sm" placeholder="Access code"/><button type="submit" disabled={unlocking || !code} className="bg-[#18181B] text-white rounded-full px-4 py-2 text-xs font-bold disabled:opacity-50">{unlocking ? "Unlocking…" : "Unlock"}</button>{accessError && <p role="alert" className="text-xs text-rose-700">{accessError}</p>}</form>}</section></details>;
   return (
     <div className="min-h-dvh py-0 sm:py-6 md:py-8 px-0 sm:px-4 md:px-6 pb-24 lg:pb-8">
-      {welcome ? <PracticeStart state={state} live={!!apiConfigured} access={judgeAccess}
+      {day ? <MyDay live={!!apiConfigured} access={judgeAccess}
+        onSkills={()=>{setDay(false);setWelcome(true);}}
+        onProgress={()=>{setDay(false);setWelcome(false);}}/> : welcome ? <PracticeStart onDay={()=>setDay(true)} state={state} live={!!apiConfigured} access={judgeAccess}
         onStart={start} onDashboard={()=>setWelcome(false)} onNotes={()=>setModal({type:"notes"})}
         onScan={()=>setModal({type:"scan"})}/> : <>
       <div className="max-w-[1260px] mx-auto bg-[#1E1E22] sm:rounded-[32px] shadow-[0_24px_72px_rgba(24,24,27,0.14)] overflow-hidden">

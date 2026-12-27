@@ -247,7 +247,7 @@ export async function handleAudioRefresher(request: Request) {
   return speakText(text, language, apiKey, language === "en-IN" ? null : "mayura:v1");
 }
 
-async function speakText(text: string, language: string, apiKey: string, translationModel: string | null = null) {
+export async function speakText(text: string, language: string, apiKey: string, translationModel: string | null = null) {
   const speech = await sarvamFetch("/text-to-speech", { model: "bulbul:v3", speaker: "ratan", language_code: language, text }, apiKey);
   const audio = speech.audios?.[0];
   if (typeof audio !== "string" || audio.length > 4_000_000 || audio.length < 64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(audio)) throw new HttpError("Speech was incomplete or too large. Try fewer topics.", 502);

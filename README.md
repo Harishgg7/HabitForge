@@ -1,6 +1,12 @@
 # HabitForge
 
-A voice-first study coach and comeback engine for the Sarvam AI Year-End Hackathon (Learn a New Skill). Restart after an interruption by checking recall and practicing weak concepts.
+A daily planner and accountability companion. Track planned versus actual time, restart with a two-minute action and practise skills after an interruption.
+
+## My Day
+
+- Add activities, repeat daily or log unplanned minutes. Find time suggests slots around fixed commitments. Focus uses wall time and logs to the start date. Completion is explicit. Manual actual minutes replace the logged total. Day tracking does not monitor other apps.
+- History, energy, rescue reasons and journal notes stay in this browser under habitforge-journal-v1. Skill progress remains separate. Use Practise skills for DSA, German and study cards.
+- Live access enables optional speech transcription and POST /api/day. Plan sends only the supplied brief and energy for a proposed schedule (one unit). Reflect sends counts, minutes, energy and language to generate a spoken recap (two units). Review suggestions before adding them. Never include sensitive material in AI inputs.
 
 ## Run locally
 
@@ -55,6 +61,6 @@ The Profile drawer can generate and download an English Bulbul voice report from
 
 ### First visit and study notes
 
-New visitors can start German or coding without an account, use hints, practise all six topics and check spoken answers themselves. Select Home to return to the skill picker. The recorded scan is labelled separately. Judge access enables live transcription on each of the three memory questions, confidence bars and targeted audio with a one-minute listen-and-recall timer.
+New visitors can start German or coding without an account, use hints, practise all six topics and check spoken answers themselves. Select Home for My Day and Practise skills for the picker. The recorded scan is labelled separately. Judge access enables live transcription on each of the three memory questions, confidence bars and targeted audio with a one-minute listen-and-recall timer.
 
 My notes converts pasted definitions and sentences to temporary recall cards in the browser. With live access, POST /api/notes submits a simple English PDF to Sarvam Document AI Parse after explicit selection and confirmation. No app storage of notes. Only upload material suitable for the provider's retention policy. Input is limited to 2 MiB, a simple 1–3 page tree and 12,000 output characters. Compressed object trees and complex PDFs may require printing selected pages to PDF or pasting text. The structural preflight is conservative, not a full parser. Hosted jobs reserve 10 units each regardless of file size, with the provider's 20-page Parse limit as the outer bound. Do not auto-retry timeouts. Document AI is fixture-tested.

@@ -11,11 +11,12 @@ interface Props {
   onStart: (topic: string) => void;
   onNotes: () => void;
   onScan: () => void;
+  onDay:()=>void;
   onDashboard: () => void;
   access: React.ReactNode;
 }
 
-function ForgeOrbit() {
+export function ForgeOrbit() {
   const [burst, setBurst] = useState(0);
   return <button type="button" aria-label="Replay flame animation"
     className="forge-orbit rounded-full focus-visible:outline-lime-200" onClick={()=>setBurst(n=>n+1)}>
@@ -35,13 +36,13 @@ function ForgeOrbit() {
   </button>;
 }
 
-export function PracticeStart({ state, live, onStart, onNotes, onScan, onDashboard, access }: Props) {
+export function PracticeStart({ state, live, onStart, onNotes, onScan, onDashboard, onDay, access }: Props) {
   const [demo, setDemo] = useState(false);
   return <main className="max-w-4xl mx-auto overflow-hidden bg-white sm:rounded-[32px] shadow-xl">
     <header className="forge-hero bg-[#1E1E22] text-white p-6 sm:p-10">
       <div className="flex justify-between items-center gap-2">
         <div className="flex items-center gap-2 font-extrabold text-lg"><BrandFlameLogo/>HabitForge</div>
-        <button onClick={onDashboard} className="text-xs font-semibold text-zinc-200 hover:underline">Dashboard →</button>
+        <button onClick={onDay} className="ml-auto mr-4 text-xs font-bold text-lime-200">My day</button><button onClick={onDashboard} className="text-xs font-semibold text-zinc-200 hover:underline">Dashboard →</button>
       </div>
       <div className="relative mt-9 sm:mt-12">
         <div className="forge-copy">
