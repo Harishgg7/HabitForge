@@ -36,6 +36,14 @@
 .forge-hero {
   background-image: radial-gradient(ellipse at 84% 54%, #53368166, transparent 46%);
 }
+[data-skin="frostfall"] .forge-hero,
+[data-skin="frostfall"].forge-header {
+  background-image: radial-gradient(ellipse at 84% 25%, rgba(56, 189, 248, 0.22), transparent 52%);
+}
+[data-skin="solar"] .forge-hero,
+[data-skin="solar"].forge-header {
+  background-image: radial-gradient(ellipse at 84% 25%, rgba(251, 191, 36, 0.24), transparent 52%);
+}
 .forge-orbit {
   position: absolute;
   top: 50%;
@@ -51,6 +59,12 @@
 .forge-scene, .forge-halo { position: absolute; inset: 0; }
 .forge-halo {
   background: radial-gradient(ellipse closest-side, #ff70ba59, #ac6afa24 68%, transparent);
+}
+[data-skin="frostfall"] .forge-halo {
+  background: radial-gradient(ellipse closest-side, rgba(56, 189, 248, 0.45), rgba(129, 140, 248, 0.2) 68%, transparent);
+}
+[data-skin="solar"] .forge-halo {
+  background: radial-gradient(ellipse closest-side, rgba(251, 191, 36, 0.45), rgba(251, 113, 133, 0.22) 68%, transparent);
 }
 .forge-track {
   position: absolute;
@@ -114,12 +128,14 @@
   [data-answer="retry"] { animation: forge-nudge .3s ease-out; }
   [data-answer="correct"] > span:first-child, .forge-value { animation: forge-pop .46s both; }
   .forge-success { animation: forge-rise .25s ease-out; }
+  .forge-toast { animation: forge-toast-in .32s cubic-bezier(.2,.85,.35,1.2) both; }
   .forge-burst i { animation: forge-scatter .84s .08s ease-out; }
   .forge-burst i:nth-child(even) { animation-delay: .16s; }
   .forge-ring { animation: forge-draw .85s cubic-bezier(.22,.7,.3,1); }
   .forge-dialog [role="meter"] > div { transform-origin: left; animation: forge-fill .6s ease-out; }
 }
 @keyframes forge-rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes forge-toast-in { from { opacity: 0; transform: translateY(16px) scale(.94); } }
 @keyframes forge-ignite { from { opacity: 0; transform: translateY(20%) rotate(16deg) scale(.45); } }
 @keyframes forge-float { 50% { transform: translateY(-6%) rotate(5deg); } }
 @keyframes forge-glow { 50% { opacity: .55; transform: scale(.8); } }

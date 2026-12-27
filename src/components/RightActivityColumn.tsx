@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowUpRight, ChevronDown } from "lucide-react";
-import { SegmentedActivityRing } from "./PastelIcons";
+import { ArrowUpRight, CheckCircle2, ChevronDown, Circle } from "lucide-react";
+import { DAILY_MISSIONS, DailyContractState } from "@/lib/forge-data";
+import { GlossyChestIcon, SegmentedActivityRing } from "./PastelIcons";
 
 interface RightActivityColumnProps {
   weeklyDurationLabel: string;
@@ -12,6 +13,9 @@ interface RightActivityColumnProps {
   shieldedShare: number;
   examShield: boolean;
   isDemo: boolean;
+  dailyContract: DailyContractState;
+  bossClearedCount: number;
+  onClaimChest: () => void;
   onExpandActivity: () => void;
   onToggleShield: () => void;
 }
@@ -31,10 +35,15 @@ export function RightActivityColumn({
   shieldedShare,
   examShield,
   isDemo,
+  dailyContract,
+  bossClearedCount,
+  onClaimChest,
   onExpandActivity,
   onToggleShield,
 }: RightActivityColumnProps) {
   const [horizon, setHorizon] = useState<"D" | "W" | "M" | "Y">("W");
+  const doneCount = dailyContract.completed.length;
+  const allContractDone = DAILY_MISSIONS.every((m) => dailyContract.completed.includes(m.id));
 
   return (
     <div className="flex flex-col gap-4">
@@ -92,11 +101,73 @@ export function RightActivityColumn({
               <span className="w-2.5 h-2.5 rounded-full bg-[#A78BFA] shrink-0" />
               <div>
                 <p className="text-zinc-300 font-medium leading-none">Shielded</p>
-                <p className="text-zinc-400 font-bold tabular-nums mt-0.5">{isDemo ? shieldedShare+'%' : examShield ? 'On' : 'Off'}</p>
+                <p className="text-zinc-400 font-bold tabular-nums mt-0.5">
+                  {isDemo ? shieldedShare + "%" : examShield ? "On" : "Off"}
+                </p>
               </div>
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Daily Forge Contract & Chest Widget */}
+      <div className="rounded-[24px] bg-white border border-zinc-100 p-4 sm:p-5 shadow-[0_6px_24px_rgba(24,24,27,0.04)] flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <GlossyChestIcon className="w-8 h-8 shrink-0" />
+            <div>
+              <h2 className="text-[14.5px] font-bold tracking-tight text-[#18181B]">
+                Daily Forge Contract
+              </h2>
+              <p className="text-[11px] font-medium text-zinc-500">
+                Complete all 3 for +50 XP & +1 Shield
+              </p>
+            </div>
+          </div>
+          <span className="px-2.5 py-0.5 rounded-full bg-[#ECE3FF] text-[#18181B] text-[11px] font-extrabold tabular-nums">
+            {doneCount}/3
+          </span>
+        </div>
+
+        <div className="space-y-1.5">
+          {DAILY_MISSIONS.map((m) => {
+            const done = dailyContract.completed.includes(m.id);
+            return (
+              <div
+                key={m.id}
+                className={`flex items-center gap-2.5 rounded-2xl px-3 py-2 text-xs font-semibold border transition-colors ${
+                  done
+                    ? "bg-[#D9FA6D]/40 border-[#9CE840] text-[#18181B]"
+                    : "bg-zinc-50 border-zinc-100 text-zinc-600"
+                }`}
+              >
+                {done ? (
+                  <CheckCircle2 className="w-4 h-4 text-[#18181B] shrink-0" />
+                ) : (
+                  <Circle className="w-4 h-4 text-zinc-300 shrink-0" />
+                )}
+                <span className="truncate">{m.label}</span>
+              </div>
+            );
+          })}
+        </div>
+
+        {allContractDone && (
+          <button
+            type="button"
+            disabled={dailyContract.chestClaimed}
+            onClick={onClaimChest}
+            className={`w-full py-2.5 px-4 rounded-full text-xs font-extrabold transition-all cursor-pointer ${
+              dailyContract.chestClaimed
+                ? "bg-zinc-100 text-zinc-500 cursor-default"
+                : "bg-[#18181B] text-[#D9FA6D] hover:scale-[1.01] shadow-md"
+            }`}
+          >
+            {dailyContract.chestClaimed
+              ? "Daily Chest Claimed ✓ (+50 XP & +1 Shield)"
+              : "Claim Daily Chest (+50 XP & +1 Shield) →"}
+          </button>
+        )}
       </div>
 
       {/* Bottom Comeback Roadmap Widget */}
@@ -142,7 +213,13 @@ export function RightActivityColumn({
           <div className="grid grid-cols-7 items-center">
             <div className="col-start-2 col-span-6 h-8 rounded-full bg-[#D9FA6D] flex items-center overflow-hidden">
               <span className="px-3 text-[11px] font-bold text-[#18181B] whitespace-nowrap flex-1">
-                {isDemo ? "Comeback Reforge: 100%" : xp > 0 ? "Comeback Reforge: Active" : "Ready to Reforge"}
+                {isDemo
+                  ? "Comeback Reforge: 100%"
+                  : bossClearedCount > 0
+                    ? `Boss Crowned (${bossClearedCount}/2)`
+                    : xp > 0
+                      ? "Comeback Reforge: Active"
+                      : "Ready to Reforge"}
               </span>
               <span className="h-full px-3 flex items-center text-[10.5px] font-semibold text-zinc-700 weekend-hatch bg-[#D9FA6D]/70 border-l border-white/40">
                 Weekend
