@@ -1,11 +1,11 @@
 export interface Plan { title:string; time:string; minutes:number }
 export interface Entry extends Plan {
-  id:string; date:string; seconds:number; done:boolean; skipped:boolean; reason?:string;
+  id:string; date:string; seconds:number; done:boolean; skipped:boolean; reason?:string; firstStep?:string;
 }
-export interface Timer { id:string; date:string; started:number|null; left:number }
+export interface Timer { id:string; date:string; started:number|null; left:number; length?:number }
 export interface Journal {
   entries:Entry[];
-  habits:(Plan & {id:string; from:string; until?:string})[];
+  habits:(Plan & {id:string; from:string; until?:string; firstStep?:string})[];
   checkins:Record<string,{energy:string; note:string}>;
   timer?:Timer;
 }
@@ -18,6 +18,35 @@ export const rescue = {
   "Unmotivated":"Try a deliberately rough first attempt. You can stop after two minutes."
 };
 
+// A malformed local record must never replace the user's saved journal with defaults.
+export function readJournal(raw:string):Journal{
+  const data:Journal=JSON.parse(raw);
+  const valid=(p:Plan & {id:string;firstStep?:string})=>p && typeof p.id==="string" &&
+    typeof p.title==="string" && typeof p.time==="string" && Number.isFinite(p.minutes) &&
+    (p.firstStep==null||typeof p.firstStep==="string");
+  const timer=data?.timer;
+  if(!Array.isArray(data?.entries)||!data.entries.every(e=>valid(e)&&typeof e.date==="string"&&Number.isFinite(e.seconds))||
+      !Array.isArray(data.habits)||!data.habits.every(h=>valid(h)&&typeof h.from==="string")||
+      !data.checkins||typeof data.checkins!=="object"||Array.isArray(data.checkins)||
+      !Object.values(data.checkins).every(v=>v&&typeof v.note==="string"&&typeof v.energy==="string")||
+      (timer && (!Number.isFinite(timer.left)||timer.left<0||(timer.started!==null&&!Number.isFinite(timer.started))||
+        !dayEntries(data,timer.date).some(e=>e.id===timer.id)))) throw Error("Invalid journal");
+  return data;
+}
+
+export function startFocus(j:Journal,e:Entry,seconds:number,now:number,reason?:string):Journal{
+  if(j.timer||e.done||!Number.isSafeInteger(seconds)||seconds<=0||e.date!==dateKey(new Date(now)))return j;
+  return {...put(j,{...e,skipped:false,reason:reason||e.reason}),
+    timer:{id:e.id,date:e.date,started:now,left:seconds,length:seconds}};
+}
+
+export function finishFocus(j:Journal,now:number,done:boolean):Journal{
+  const t=j.timer;
+  const logged=settle(j,now,"stop");
+  const entry=t&&dayEntries(logged,t.date).find(e=>e.id===t.id);
+  return done&&entry?put(logged,{...entry,done:true,skipped:false}):logged;
+}
+
 export function dateKey(now=new Date()){
   return [now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
 }
@@ -26,11 +55,19 @@ export function shift(day:string,n:number){
   d.setDate(d.getDate()+n);
   return dateKey(d);
 }
+export function weekOf(day:string){
+  if(!day) return [];
+  const monday=shift(day,-((new Date(day+"T12:00:00").getDay()+6)%7));
+  return Array.from({length:7},(_,i)=>shift(monday,i));
+}
+export function dayPeriod(time:string){
+  return !time?"Any time":time<"12:00"?"Morning":time<"17:00"?"Afternoon":"Evening";
+}
 export function dayEntries(j:Journal,date:string){
   const list=j.entries.filter(x=>x.date===date);
   for(const h of j.habits){
     if(h.from<=date && (!h.until || date<h.until) && !list.some(x=>x.id===h.id))
-      list.push({id:h.id,date,title:h.title,time:h.time,minutes:h.minutes,seconds:0,done:false,skipped:false});
+      list.push({id:h.id,date,...(h.firstStep?{firstStep:h.firstStep}:{}),title:h.title,time:h.time,minutes:h.minutes,seconds:0,done:false,skipped:false});
   }
   return list.sort((a,b)=>(a.time||"99").localeCompare(b.time||"99"));
 }
@@ -69,7 +106,7 @@ export function insight(j:Journal,date:string){
   if(top && top[1]>1) return "You skipped “"+top[0]+"” "+top[1]+" times this week. Try a shorter slot earlier in the day.";
   const obstacle=[...reasons].sort((a,b)=>b[1]-a[1])[0];
   if(obstacle) return "Most common obstacle this week · "+obstacle[0]+" ("+obstacle[1]+"). "+rescue[obstacle[0] as keyof typeof rescue];
-  return "Use Rescue when you feel stuck. Your recurring obstacles will appear here.";
+  return "Select a day above to review its activities. A dash means nothing was planned.";
 }
 export function clock(min:number){
   return String(Math.floor(min/60)).padStart(2,"0")+":"+String(min%60).padStart(2,"0");

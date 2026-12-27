@@ -28,6 +28,7 @@ export function HabitForgeDashboard() {
   const [day,setDay] = useState(true);
   const [welcome,setWelcome] = useState(true);
   const [hydrated, setHydrated] = useState(false);
+  const [offline,setOffline]=useState(false);
   const [apiConfigured, setApiConfigured] = useState<boolean | null>(null);
   const [access, setAccess] = useState<{accessRequired:boolean; authorized:boolean; accessReady:boolean} | null>(null);
   const [code, setCode] = useState("");
@@ -35,8 +36,8 @@ export function HabitForgeDashboard() {
   const [unlocking, setUnlocking] = useState(false);
 
   async function refreshStatus() {
-    try { const res = await fetch("/api/status", {cache:"no-store"}); const data = await res.json(); setApiConfigured(res.ok && data.configured === true); setAccess(data); }
-    catch { setApiConfigured(false); }
+    try { const res = await fetch("/api/status", {cache:"no-store",signal:AbortSignal.timeout(8000)}); if(!res.ok)throw Error(); const data = await res.json(); setOffline(false); setApiConfigured(res.ok && data.configured === true); setAccess(data); }
+    catch { setOffline(true); setApiConfigured(false); }
   }
   async function unlock(e: React.FormEvent) {
     e.preventDefault(); setUnlocking(true); setAccessError("");
@@ -67,7 +68,15 @@ export function HabitForgeDashboard() {
     }
     setHydrated(true);
 
-    void refreshStatus();
+    const reconnect=()=>{void refreshStatus();};
+    const disconnect=()=>{setOffline(true);setApiConfigured(false);};
+    if(navigator.onLine)reconnect();else disconnect();
+    window.addEventListener("online",reconnect);
+    window.addEventListener("offline",disconnect);
+    return ()=>{
+      window.removeEventListener("online",reconnect);
+      window.removeEventListener("offline",disconnect);
+    };
   }, []);
 
   useEffect(() => {
@@ -168,8 +177,8 @@ export function HabitForgeDashboard() {
 
   const judgeAccess = access?.accessRequired && !access.authorized && <details className="mt-4"><summary className="text-xs font-bold cursor-pointer text-zinc-600 py-2">Judge access · Unlock live AI</summary><section className="max-w-[1260px] mx-auto mb-3 p-4 rounded-2xl bg-white border border-zinc-200 flex flex-wrap gap-3 items-center justify-between"><div><h2 className="font-bold text-sm">Try live Sarvam AI</h2><p className="text-xs text-zinc-600">{access.accessReady ? "Enter the judge demo code. Local practice is available without it." : "Live judge access is being configured. Local practice remains available."}</p></div>{access.accessReady && <form onSubmit={unlock} className="flex flex-wrap items-center gap-2"><input type="password" aria-label="Judge access code" autoComplete="off" maxLength={256} value={code} onChange={e=>setCode(e.target.value)} className="min-w-0 max-w-full border rounded-xl px-3 py-2 text-sm" placeholder="Access code"/><button type="submit" disabled={unlocking || !code} className="bg-[#10121B] text-white rounded-full px-4 py-2 text-xs font-bold disabled:opacity-50">{unlocking ? "Unlocking…" : "Unlock"}</button>{accessError && <p role="alert" className="text-xs text-rose-700">{accessError}</p>}</form>}</section></details>;
   return (
-    <div className="min-h-dvh py-0 sm:py-6 md:py-8 px-0 sm:px-4 md:px-6 pb-24 lg:pb-8">
-      {day ? <MyDay live={!!apiConfigured} access={judgeAccess}
+    <div className={day?"min-h-dvh":"min-h-dvh py-0 sm:py-6 md:py-8 px-0 sm:px-4 md:px-6 pb-24 lg:pb-8"}>
+      {day ? <MyDay live={!!apiConfigured&&!offline} offline={offline} retry={refreshStatus} access={judgeAccess}
         onSkills={()=>{setDay(false);setWelcome(true);}}
         onProgress={()=>{setDay(false);setWelcome(false);}}/> : welcome ? <PracticeStart onDay={()=>setDay(true)} state={state} live={!!apiConfigured} access={judgeAccess}
         onStart={start} onDashboard={()=>setWelcome(false)} onNotes={()=>setModal({type:"notes"})}

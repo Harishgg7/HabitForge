@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {fitDay,emptyJournal,dayEntries,shift,put,summary,settle,conflicts,insight} from "../src/lib/day.ts";
+import {startFocus,finishFocus,readJournal,weekOf,dayPeriod,fitDay,emptyJournal,dayEntries,shift,put,summary,settle,conflicts,insight} from "../src/lib/day.ts";
 import {coach} from "../src/lib/day-coach.ts";
 
 const date="2026-12-31";
@@ -84,4 +84,61 @@ test("local schedule fits around fixed blocks and leaves overflowing tasks unsch
   const rows=[fixed,flexible,{...flexible,id:"c"},{...flexible,id:"d",minutes:900}];
   assert.deepEqual(fitDay(rows,540).map(x=>x.time),["09:00","10:15"]);
   assert.equal(flexible.time,"");
+});
+
+test("planner shows a Monday week across the year boundary and groups flexible activities last",()=>{
+  assert.deepEqual(weekOf(""),[]);
+  assert.deepEqual(weekOf("2027-01-03"),Array.from({length:7},(_,i)=>shift("2026-12-28",i)));
+  assert.equal(weekOf("2027-01-04")[0],"2027-01-04");
+  assert.deepEqual(["11:59","12:00","16:59","17:00",""].map(dayPeriod),
+    ["Morning","Afternoon","Afternoon","Evening","Any time"]);
+});
+
+test("a repeated first step stays local to its habit and can be overridden for a day",()=>{
+  const j={...emptyJournal,habits:[{...habit,firstStep:"Open the book"}]};
+  const changed=put(j,{...dayEntries(j,date)[0],firstStep:"Find page 10"});
+  assert.equal(dayEntries(changed,date)[0].firstStep,"Find page 10");
+  assert.equal(dayEntries(changed,shift(date,1))[0].firstStep,"Open the book");
+});
+
+test("quick start, reload, finish and log preserve task completion semantics",()=>{
+  const start=new Date(date+"T11:00:00").getTime();
+  const pending=startFocus(emptyJournal,item,120,start,"Overwhelmed");
+  assert.equal(startFocus(pending,item,120,start),pending);
+  assert.equal(startFocus(emptyJournal,item,0,start),emptyJournal);
+  const paused=settle(pending,start+15000,"pause");
+  const saved=readJournal(JSON.stringify(paused));
+  assert.equal(saved.timer.length,120);
+  assert.equal(saved.timer.left,105);
+  const logged=finishFocus(saved,start+90000,false);
+  assert.equal(logged.entries[0].seconds,15);
+  assert.equal(logged.entries[0].done,false);
+  const finished=finishFocus(pending,start+25000,true);
+  assert.equal(finished.entries[0].done,true);
+  assert.equal(finished.entries[0].reason,"Overwhelmed");
+  assert.equal(finishFocus(finished,start+45000,true).entries[0].seconds,25);
+  assert.equal(startFocus(emptyJournal,item,120,start+86400000),emptyJournal);
+});
+
+test("old journals are readable while broken records cannot overwrite a saved day",()=>{
+  const legacy={...journal,entries:[item],timer:{id:item.id,date,started:null,left:30}};
+  assert.deepEqual(readJournal(JSON.stringify(legacy)),legacy);
+  for(const malformed of [{entries:[null]}, {checkins:{a:null}}, {timer:{...legacy.timer,id:"missing"}}]){
+    assert.throws(()=>readJournal(JSON.stringify({...legacy,...malformed})));
+  }
+});
+
+test("expired rescue logs its full duration exactly once and leaves completion to the user",()=>{
+  const start=new Date(date+"T11:00:00").getTime();
+  const session=startFocus(emptyJournal,item,120,start);
+  const restored=readJournal(JSON.stringify(session));
+  const expired=settle(restored,start+125000,"tick");
+  assert.equal(expired.timer,undefined);
+  assert.equal(expired.entries[0].seconds,120);
+  assert.equal(expired.entries[0].done,false);
+  const extended=startFocus(expired,expired.entries[0],300,start+130000);
+  assert.equal(extended.timer.length,300);
+  const done=finishFocus(extended,start+140000,true);
+  assert.equal(done.entries[0].seconds,130);
+  assert.equal(done.entries[0].done,true);
 });

@@ -265,8 +265,12 @@ test("built Next.js app serves dashboard, /api/status, /api/tracks, and blocks c
     assert.ok(html.includes("Kairo Rewind"));
     assert.ok(html.includes("Add activity"));
     assert.ok(html.includes("Practise skills"));
-    assert.ok(html.includes('aria-label="Replay Kairo orbit"'));
-    assert.ok(html.includes("Kairo Rescue"));
+    assert.ok(html.includes('class="focus-panel"'));
+    assert.ok(html.includes('aria-label="Week"'));
+    assert.ok(html.includes("Opening your day"));
+    assert.ok(html.includes("Day review &amp; progress"));
+    assert.ok(html.includes("Schedule"));
+    assert.ok(!html.includes("Draft portfolio intro"));
     const styles = await readFile("src/app/globals.css", "utf8");
     assert.match(styles, /prefers-reduced-motion: reduce/);
     assert.ok(!html.includes('placeholder="Access code"'));
