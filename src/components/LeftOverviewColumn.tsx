@@ -89,7 +89,7 @@ export function LeftOverviewColumn({
             <div>
               <p className="text-[11.5px] font-semibold text-zinc-600">Day Streak</p>
               <p className="text-[26px] leading-none font-extrabold text-[#18181B] tabular-nums mt-1">
-                {streak}
+                <span key={streak} className="forge-value inline-block">{streak}</span>
               </p>
             </div>
             <CircularProgressRing
@@ -114,7 +114,7 @@ export function LeftOverviewColumn({
             <div>
               <p className="text-[11.5px] font-semibold text-zinc-600">Forge XP</p>
               <p className="text-[24px] leading-none font-extrabold text-[#18181B] tabular-nums mt-1">
-                {xp.toLocaleString()}
+                <span key={xp} className="forge-value inline-block">{xp.toLocaleString()}</span>
               </p>
             </div>
             <CircularProgressRing

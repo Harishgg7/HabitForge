@@ -31,3 +31,111 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* The orbital illustration stays inside the header even on small phones. */
+.forge-hero {
+  background-image: radial-gradient(ellipse at 84% 54%, #53368166, transparent 46%);
+}
+.forge-orbit {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 34%;
+  aspect-ratio: 240 / 190;
+  translate: 0 -50%;
+  cursor: pointer;
+}
+@media (width < 40rem) {
+  .forge-orbit { top: 0; width: min(33%, 114px); translate: 0 -7%; }
+}
+.forge-scene, .forge-halo { position: absolute; inset: 0; }
+.forge-halo {
+  background: radial-gradient(ellipse closest-side, #ff70ba59, #ac6afa24 68%, transparent);
+}
+.forge-track {
+  position: absolute;
+  inset: 28% 3%;
+  rotate: -24deg;
+  border: 1px solid #d5bbff66;
+  border-radius: 50%;
+}
+.forge-cross { rotate: 28deg; inset: 32% 8%; border-color: #d5bbff38; }
+.forge-track > span {
+  position: absolute;
+  offset-path: ellipse(50% 50% at 50% 50%);
+  offset-distance: 58%;
+  width: 4%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #d9fa6d;
+  box-shadow: 0 0 10px #d9fa6d99;
+}
+.forge-cross > span {
+  offset-distance: 7%;
+  background: #c4a5ff;
+  box-shadow: 0 0 10px #b388ff;
+}
+.forge-fire {
+  position: absolute;
+  width: 68%;
+  top: 5%;
+  left: 16%;
+  rotate: -10deg;
+  filter: drop-shadow(0 7px 12px #ff51ab42);
+}
+.forge-star { transform-box: fill-box; transform-origin: center; }
+.forge-burst { position: absolute; inset: 0; pointer-events: none; overflow: clip; border-radius: inherit; }
+.forge-burst i { position: absolute; left: 77%; top: 37%; width: 5px; height: 9px; border-radius: 2px; opacity: 0; }
+.forge-skill, .forge-topic { cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) {
+  .forge-copy { animation: forge-rise .48s ease-out both; }
+  .forge-fire { animation: forge-ignite .62s cubic-bezier(.18,.9,.28,1.3) both, forge-float 2s .62s ease-in-out 2; }
+  .forge-halo { animation: forge-glow 2.2s ease-in-out 2; }
+  .forge-track > span { animation: forge-orbit 4.6s ease-in-out; }
+  .forge-cross > span { animation-name: forge-reverse; }
+  .forge-star { animation: forge-twinkle 1.3s ease-in-out 3; }
+  .forge-skill, .forge-topic {
+    animation: forge-rise .4s .08s ease-out backwards;
+    transition: translate .2s, scale .2s, box-shadow .2s, background-color .2s;
+  }
+  .forge-skill:nth-child(2), .forge-topic:nth-child(2) { animation-delay: .15s; }
+  .forge-topic:nth-child(3) { animation-delay: .22s; }
+  .forge-skill > :first-child, .forge-skill > :last-child { transition: transform .3s cubic-bezier(.2,.85,.35,1.5); }
+  .forge-skill:active, .forge-topic:active { scale: .97; }
+  @media (hover: hover) {
+    .forge-skill:hover, .forge-topic:hover { translate: 0 -3px; box-shadow: 0 9px 18px #2018311a; }
+    .forge-skill:hover > :first-child { transform: rotate(-9deg) scale(1.1); }
+    .forge-skill:hover > :last-child { transform: translateX(4px); }
+    .forge-orbit:hover .forge-scene { scale: 1.06; }
+    .forge-scene { transition: scale .24s; }
+  }
+  .forge-dialog[open]::backdrop { animation: forge-dim .2s both; }
+  .forge-dialog[open] > div > div, .forge-dialog[open] > div > section { animation: forge-rise .26s ease-out; }
+  [data-answer="retry"] { animation: forge-nudge .3s ease-out; }
+  [data-answer="correct"] > span:first-child, .forge-value { animation: forge-pop .46s both; }
+  .forge-success { animation: forge-rise .25s ease-out; }
+  .forge-burst i { animation: forge-scatter .84s .08s ease-out; }
+  .forge-burst i:nth-child(even) { animation-delay: .16s; }
+  .forge-ring { animation: forge-draw .85s cubic-bezier(.22,.7,.3,1); }
+  .forge-dialog [role="meter"] > div { transform-origin: left; animation: forge-fill .6s ease-out; }
+}
+@keyframes forge-rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes forge-ignite { from { opacity: 0; transform: translateY(20%) rotate(16deg) scale(.45); } }
+@keyframes forge-float { 50% { transform: translateY(-6%) rotate(5deg); } }
+@keyframes forge-glow { 50% { opacity: .55; transform: scale(.8); } }
+@keyframes forge-orbit { from { offset-distance: -42%; } to { offset-distance: 58%; } }
+@keyframes forge-reverse { from { offset-distance: 107%; } to { offset-distance: 7%; } }
+@keyframes forge-twinkle { 50% { opacity: .35; transform: rotate(45deg) scale(.45); } }
+@keyframes forge-dim { from { opacity: 0; } }
+@keyframes forge-nudge { 25%, 75% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
+@keyframes forge-pop { 0% { transform: scale(.8); } 55% { transform: scale(1.16); } }
+@keyframes forge-scatter {
+  0% { opacity: 0; transform: rotate(var(--angle)) translateY(0) scale(.3); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--angle)) translateY(var(--reach)) rotate(210deg); }
+}
+@keyframes forge-draw { from { stroke-dashoffset: var(--circumference); } }
+@keyframes forge-fill { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

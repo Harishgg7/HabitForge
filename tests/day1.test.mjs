@@ -263,6 +263,10 @@ test("built Next.js app serves dashboard, /api/status, /api/tracks, and blocks c
     assert.ok(html.includes("HabitForge"));
     assert.ok(html.includes("What will you practise?"));
     assert.ok(html.includes("Use my notes"));
+    assert.ok(html.includes('aria-label="Replay flame animation"'));
+    assert.equal((html.match(/forge-skill /g) || []).length, 2);
+    const styles = await readFile("src/app/globals.css", "utf8");
+    assert.match(styles, /prefers-reduced-motion: reduce/);
     assert.ok(!html.includes('placeholder="Access code"'));
     assert.ok(!html.includes("test-only-sentinel"));
 

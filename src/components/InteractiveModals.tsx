@@ -87,7 +87,7 @@ export function InteractiveModals({
   return (
     <dialog ref={dialog} aria-label="HabitForge practice" onCancel={onClose}
       onClick={e=>{if(e.target===e.currentTarget) onClose();}}
-      className="m-auto w-full max-w-2xl max-h-[92dvh] overflow-y-auto bg-white text-zinc-900 rounded-[26px] shadow-2xl backdrop:bg-black/55 backdrop:backdrop-blur-xs">
+      className="forge-dialog m-auto w-full max-w-2xl max-h-[92dvh] overflow-y-auto bg-white text-zinc-900 rounded-[26px] shadow-2xl backdrop:bg-black/55 backdrop:backdrop-blur-xs">
       <div className="p-4 sm:p-7">
         {modal.type === "notes" && <NotesPractice live={!!apiConfigured} onClose={onClose}/>}
         {(modal.type === "voice" || modal.type === "scan") && !apiConfigured ?
@@ -765,6 +765,7 @@ function RefresherQuestContent({
                 <button
                   key={choice}
                   type="button"
+                  data-answer={isSolved ? "correct" : isWrong ? "retry" : "open"}
                   disabled={isWrong || clearedNow}
                   onClick={() => {
                     if (idx === quest.correctIndex) {
@@ -798,8 +799,15 @@ function RefresherQuestContent({
           )}
 
           {clearedNow && (
-            <div ref={feedback} role="status" className="rounded-2xl bg-[#D9FA6D]/45 border border-[#9CE840] p-4 space-y-2">
+            <div ref={feedback} role="status" className="forge-success relative rounded-2xl bg-[#D9FA6D]/45 border border-[#9CE840] p-4 space-y-2">
               <p className="text-sm font-extrabold text-[#18181B]">
+                {!alreadyWon && <span aria-hidden="true" className="forge-burst">
+                  {Array.from({length:14},(_,i)=><i key={i} style={{
+                    "--angle": (i*26-170)+"deg",
+                    "--reach": (36+(i%4)*12)+"px",
+                    backgroundColor:["#8246ee","#f0458f","#2584ed","#76bb17"][i%4]
+                  } as React.CSSProperties}/>)}
+                </span>}
                 {alreadyWon ? "Practice Complete!" : "Quest Cleared! +30 Forge XP"}
               </p>
               <p className="text-xs text-zinc-700">{quest.explanation}</p>

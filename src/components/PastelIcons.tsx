@@ -158,8 +158,9 @@ export function CircularProgressRing({
           strokeWidth={strokeWidth}
           strokeDasharray={circ}
           strokeDashoffset={offset}
+          style={{"--circumference":circ} as React.CSSProperties}
           strokeLinecap="round"
-          className="transition-all duration-700 ease-out"
+          className="forge-ring transition-all duration-700 ease-out"
         />
       </svg>
       {label !== undefined && (
