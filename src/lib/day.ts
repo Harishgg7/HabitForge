@@ -147,3 +147,20 @@ export function fitDay(entries:Entry[],start:number){
   }
   return result;
 }
+
+// Include the running segment once, on its original local date. Never settle a timer just to display a report.
+export function weekReport(journal:Journal, end:string, now:number){
+  const days=Array.from({length:7},(_,i)=>{
+    const date=shift(end,i-6);
+    const items=dayEntries(journal,date);
+    const stats=summary(items);
+    const active=journal.timer?.date===date?elapsed(journal.timer,now):0;
+    return {date,items,...stats,seconds:stats.seconds+active};
+  });
+  return {
+    days,
+    done:days.reduce((n,d)=>n+d.done,0),
+    seconds:days.reduce((n,d)=>n+d.seconds,0),
+    activeDays:days.filter(d=>d.done||d.seconds).length
+  };
+}

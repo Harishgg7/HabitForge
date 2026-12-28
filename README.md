@@ -10,13 +10,21 @@ A daily planner and accountability companion. Track planned versus actual time, 
 
 - On an empty day, enter one small action and select **Start 2 minutes**, or choose **Add activity** for a scheduled or repeating task. The suggested examples are editable and only enter your schedule after saving.
 - Leave the start time blank for flexible work. **Find time** proposes slots around scheduled activities for review. Select a task name to edit it or use its menu to skip, restore or request help getting started.
-- **I'm procrastinating** offers a two-minute start based on your obstacle and optional first step. Focus uses elapsed time and logs it to the start date. **End & log** leaves the task open. **Mark done** completes it. Changing logged minutes manually replaces the recorded total.
-- **Day review & progress** shows seven days of completion history, energy and a private reflection. **Skill progress** is separate. Saved data stays in this browser on this site under the existing HabitForge keys. Local and hosted addresses have separate storage.
+- **I'm procrastinating** offers a two-minute start based on your obstacle and optional first step. Focus uses elapsed time and logs it to the start date. **Stop & log** leaves the task open. **Mark done** completes it. Changing logged minutes manually replaces the recorded total.
+- **Day review & progress** shows seven days of completion history, energy and a private reflection. **Progress** opens My week and Skill progress. Select a day to inspect logged tasks. Guest data stays in this browser on this site under the existing HabitForge keys. Local and hosted addresses have separate storage.
 - With live access, **AI plan** sends your brief and energy for a schedule proposal (one unit). Review, adjust times or remove suggestions before adding them. Voice input sends recorded audio for transcription. Recaps send counts, minutes, energy and language (two units). Do not include sensitive material in AI inputs. If the connection drops, the loaded planner and timer still work. Loading the app initially requires a reachable server.
+
+## Guests and local accounts
+
+Start as a guest without registration. On the Windows loopback app, **Sign in** lets you create a username and password for this PC. Use a unique password of at least 12 characters. There is no email, cloud sync or recovery service. Open your username to sign out. Finish edits and wait for saves before switching. Guests on the same browser share the guest history. Signing in never imports it or deletes it.
+
+- Signed-in data lives in the local server's ignored SQLite file under `data/`. Passwords are salted and hashed with scrypt. The journal and practice records are not encrypted at rest. Only use this on a trusted, private PC. Protect the entire data directory.
+- Sessions last up to 12 hours. Keep the tab open during a connection interruption. Unsaved account changes remain in memory and retry on reconnect. A stale revision cannot overwrite newer changes. Copy your changes before reloading after a conflict. Reload, expiry or closing the tab can lose unsaved work.
+- Vercel uses guest mode. Local account access and Sarvam judge access are independent. Signing out of an account does not revoke a separate judge session.
 
 ## Run locally
 
-- Install Node.js 22 or newer, then run `npm ci`.
+- Install Node.js 22.13+ (tested on Node 24), then run `npm ci`.
 - Copy `.env.example` to a private `.env` and configure `SARVAM_API_KEY` to enable live AI. Never include `.env` in a commit or deployment artifact.
 - Run `npm run dev` and open `http://127.0.0.1:3000`. For production-style local use, run `npm run build` then `npm start`. On Windows, `Start-HabitForge.cmd` is also available.
 - The Next.js dashboard supports locally saved DSA/German practice, streaks, XP, Exam Shield, Quick Save, and an explicitly labelled Sample Showcase. GitHub Pages hosts the older static preview. Use the Next.js app for live AI.
@@ -67,6 +75,6 @@ The Profile drawer can generate and download an English Bulbul voice report from
 
 ### First visit and study notes
 
-New visitors can start German or coding without an account, use hints, practise all six topics and check spoken answers themselves. Select Home for My Day and Practise skills for the picker. The recorded scan is labelled separately. Judge access enables live transcription on each of the three memory questions, confidence bars and targeted audio with a one-minute listen-and-recall timer.
+Choose **Practise a skill** to start German or coding without an account. Each path has four units of three questions. Open any unit to skip ahead, or continue from your last new correct answer. Each question earns 30 XP once. Progress counts correct answers, including retries. The six original questions retain their IDs and XP. The recorded scan is labelled separately. Judge access enables live transcription on the original three memory questions per track, confidence bars and targeted audio. The additional exercises run locally.
 
 My notes converts pasted definitions and sentences to temporary recall cards in the browser. With live access, POST /api/notes submits a simple English PDF to Sarvam Document AI Parse after explicit selection and confirmation. No app storage of notes. Only upload material suitable for the provider's retention policy. Input is limited to 2 MiB, a simple 1–3 page tree and 12,000 output characters. Compressed object trees and complex PDFs may require printing selected pages to PDF or pasting text. The structural preflight is conservative, not a full parser. Hosted jobs reserve 10 units each regardless of file size, with the provider's 20-page Parse limit as the outer bound. Do not auto-retry timeouts. Document AI is fixture-tested.

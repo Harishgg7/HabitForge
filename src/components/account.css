@@ -1,0 +1,47 @@
+.account-panel,.account-wait,.account-status {background:#fffdf6;color:#173d35;font:15px/1.45 "Segoe UI",sans-serif;padding:24px}
+.account-panel {margin:auto;width:min(420px,94vw);border-radius:20px;max-height:94dvh;overflow:auto}
+.account-panel::backdrop {background:#102d29aa}
+.account-panel form,.account-panel label {display:grid;gap:10px;min-width:0}
+.account-panel h2 {font:34px Georgia;overflow-wrap:anywhere}
+.account-panel small {color:#8a4526;font-weight:bold}
+.account-panel input {width:100%;min-width:0;padding:10px;border-radius:8px;border:1px solid #84988b;background:white;font-size:16px}
+.account-panel button,.account-button,.account-wait button {min-height:44px;cursor:pointer;font-weight:600}
+.account-panel .submit,.kairo-head .account-button {background:#173d35;color:white;border-radius:30px;padding:8px 14px}
+.account-panel [role=alert] {color:#9b2614}
+.kairo-head .account-button {max-width:100px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.kairo-head .account-button:hover {background:#285649;color:white}
+.account-actions {display:flex;align-items:center;gap:12px;justify-self:end}
+.account-status {position:fixed;z-index:20;bottom:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;padding:12px;border:1px solid #b7bbad;border-radius:10px}
+@media(max-width:850px){.account-actions {gap:7px}.account-actions button {font-size:12px}.kairo-head .account-button {max-width:75px;padding:6px 10px}.kairo-head nav {gap:6px}}
+.account-status button,.account-wait button {display:block;margin-top:10px;min-height:44px;padding:8px 16px;background:#173d35;color:white;border-radius:24px;cursor:pointer}
+.account-wait {min-height:100svh;display:grid;align-content:center;justify-items:center;text-align:center;gap:12px}
+.account-wait h1 {font:36px Georgia,serif}
+@media(min-width:671px) and (max-width:900px){
+  .kairo-head {grid-template-columns:auto 1fr auto;padding:0 2%}
+  .kairo-head nav {justify-content:center}
+}
+@media(max-width:380px){
+  .account-panel {padding:18px}
+  .kairo-head .account-button {min-height:36px}
+}
+
+.account-panel {border:1px solid #c5cfbf;padding:clamp(18px,5vw,30px);box-shadow:0 22px 64px #102d2933}
+.account-panel .account-caption {display:flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.account-panel h2 {font-size:36px;line-height:1.08;letter-spacing:-.035em}
+.account-panel p {color:#405c50;font-size:14px}
+.account-panel label {font-weight:600;gap:5px}
+.account-panel label small {font-weight:400;color:#405c50}
+.account-panel .password-field {position:relative;margin-top:5px}
+.account-panel .password-field input {padding-right:46px}
+.account-panel .password-field button {position:absolute;right:1px;top:1px;width:44px;display:grid;place-items:center}
+.account-panel .submit {margin-top:5px;min-height:48px}
+.account-panel .submit+button {text-decoration:underline;text-underline-offset:4px}
+.account-panel .guest-note {padding:12px 0 0;border-top:1px solid #ccd5c5;font-size:13px}
+.account-panel [role=alert] {padding:8px 12px;background:#fff1e6;border-left:3px solid currentColor}
+.account-panel :focus-visible {outline:3px solid #b75829;outline-offset:2px}
+.account-actions .guest-label {font-size:13px;font-weight:500;color:#496156;border-left:1px solid #bcc9bf;padding-left:9px}
+@media(max-width:670px){.account-status {bottom:calc(78px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:no-preference){
+  .account-panel[open] {animation:open-account .19s ease-out}
+  @keyframes open-account {from {opacity:0;transform:translateY(8px)}}
+}

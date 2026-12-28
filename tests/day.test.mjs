@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {startFocus,finishFocus,readJournal,weekOf,dayPeriod,fitDay,emptyJournal,dayEntries,shift,put,summary,settle,conflicts,insight} from "../src/lib/day.ts";
+import {weekReport,startFocus,finishFocus,readJournal,weekOf,dayPeriod,fitDay,emptyJournal,dayEntries,shift,put,summary,settle,conflicts,insight} from "../src/lib/day.ts";
 import {coach} from "../src/lib/day-coach.ts";
 
 const date="2026-12-31";
@@ -141,4 +141,22 @@ test("expired rescue logs its full duration exactly once and leaves completion t
   const done=finishFocus(extended,start+140000,true);
   assert.equal(done.entries[0].seconds,130);
   assert.equal(done.entries[0].done,true);
+});
+
+test("weekly report credits attempts even without a win and never duplicates time across midnight",()=>{
+  const midnight=new Date(date+"T23:59:29").getTime();
+  const active=startFocus(journal,item,120,midnight+1000);
+  const end=shift(date,1);
+  const report=weekReport(active,end,midnight+61000);
+  assert.equal(report.seconds,60);
+  assert.equal(report.done,0);
+  assert.equal(report.activeDays,1);
+  assert.equal(report.days[5].seconds,60);
+  assert.equal(report.days[6].seconds,0);
+  assert.equal(report.days[6].count,1);
+  assert.equal(weekReport(settle(active,midnight+61000,"pause"),end,midnight+71000).seconds,60);
+  const completed=finishFocus(active,midnight+91000,true);
+  assert.equal(weekReport(completed,end,midnight+92000).done,1);
+  assert.equal(weekReport(completed,shift(date,7),midnight+92000).seconds,0);
+  assert.equal(weekReport(emptyJournal,end,midnight+92000).activeDays,0);
 });

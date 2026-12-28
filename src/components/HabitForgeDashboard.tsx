@@ -1,7 +1,8 @@
 "use client";
 
+import {useAccount,AccountButton} from "./Account";
 import React, { useEffect, useMemo, useState } from "react";
-import { Home, Mic, RotateCcw, Shield } from "lucide-react";
+import { ArrowRight, Award, BookOpen, CalendarDays, ChartNoAxesColumn, Mic, RotateCcw, Shield } from "lucide-react";
 import {
   applyPrismResults, QUEST_BANK, nextPractice,
   applyQuestCompletion,
@@ -19,14 +20,28 @@ import { ActiveModal, InteractiveModals } from "./InteractiveModals";
 import { LeftOverviewColumn } from "./LeftOverviewColumn";
 import { PastelActionRow } from "./PastelActionRow";
 import { RightActivityColumn } from "./RightActivityColumn";
-import { FilterPill, NavTab, TopDarkHeader } from "./TopDarkHeader";
+import type { FilterPill } from "./TopDarkHeader";
 
 const STORAGE_KEY = "habitforge-bento-v1";
 
 export function HabitForgeDashboard() {
   const [state, setState] = useState<ForgeState>(() => createInitialState());
-  const [day,setDay] = useState(true);
-  const [welcome,setWelcome] = useState(true);
+  const {store}=useAccount();
+  type View = "day" | "practice" | "progress" | "week" | "details";
+  const [view, navigate] = useState<View>("day");
+  const [focusStatus,setFocusStatus] = useState("");
+  const [guide, showGuide] = useState(false);
+  const [storageError, setStorageError] = useState(false);
+  function go(target: View, focusId="view-"+(target==="week"?"progress":target)) {
+    showGuide(false);
+    navigate(target);
+    requestAnimationFrame(() => {
+      const draft=target==="day"&&document.querySelector("form.violet, .day-box:has(textarea[aria-label='Planning brief'])");
+      if(draft)draft.scrollIntoView({block:"start"});
+      else window.scrollTo(0,0);
+      document.getElementById(focusId)?.focus({preventScroll:true});
+    });
+  }
   const [hydrated, setHydrated] = useState(false);
   const [offline,setOffline]=useState(false);
   const [apiConfigured, setApiConfigured] = useState<boolean | null>(null);
@@ -46,7 +61,7 @@ export function HabitForgeDashboard() {
     finally { setUnlocking(false); }
   }
 
-  const [activeNav, setActiveNav] = useState<NavTab>("home");
+
   const [activeFilter, setActiveFilter] = useState<FilterPill>("dsa");
   const [searchQuery, setSearchQuery] = useState("");
   const [leftMode, setLeftMode] = useState<"overview" | "decay">("overview");
@@ -54,17 +69,16 @@ export function HabitForgeDashboard() {
 
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = store.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<ForgeState>;
         if (Array.isArray(parsed.wins)) {
-          setWelcome(!parsed.wins.length && !parsed.scans && !parsed.voicePlan && !parsed.examShield);
           setActiveFilter(parsed.activeTrack || "dsa");
           setState((prev) => syncDailyWindow({ ...prev, ...parsed }));
-        }
+        } else setStorageError(true);
       }
     } catch {
-      // ignore storage errors
+      setStorageError(true);
     }
     setHydrated(true);
 
@@ -80,13 +94,14 @@ export function HabitForgeDashboard() {
   }, []);
 
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || storageError) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const serialized=JSON.stringify(state);
+      if(store.getItem(STORAGE_KEY)!==serialized)store.setItem(STORAGE_KEY,serialized);
     } catch {
-      // ignore storage errors
+      setStorageError(true);
     }
-  }, [state, hydrated]);
+  }, [state, hydrated, storageError]);
 
   const metrics = useMemo(() => computeDashboardMetrics(state), [state]);
 
@@ -130,21 +145,11 @@ export function HabitForgeDashboard() {
     setState(prev=>({...prev, activeTrack:track, demoShowcase:false}));
     setActiveFilter(track);
     setSearchQuery("");
-    setWelcome(false);
+
     setModal({type:"refresher",topicId,initialTab:"warmup"});
   }
   function practice(track = state.activeTrack) {
     start(nextPractice(track,state.wins).id);
-  }
-
-  function handleSelectNav(nav: NavTab) {
-    setActiveNav(nav);
-    if (nav === "home") { setDay(true); return; }
-    if (nav === "comeback") setModal({ type: "scan" });
-    else if (nav === "voice") setModal({ type: "voice" });
-    else if (nav === "shield") setModal({ type: "shield" });
-    else if (nav === "squad") setModal({ type: "profile", tab: "squad" });
-    else setModal(null);
   }
 
   function handleSelectFilter(filter: FilterPill) {
@@ -177,45 +182,78 @@ export function HabitForgeDashboard() {
 
   const judgeAccess = access?.accessRequired && !access.authorized && <details className="mt-4"><summary className="text-xs font-bold cursor-pointer text-zinc-600 py-2">Judge access · Unlock live AI</summary><section className="max-w-[1260px] mx-auto mb-3 p-4 rounded-2xl bg-white border border-zinc-200 flex flex-wrap gap-3 items-center justify-between"><div><h2 className="font-bold text-sm">Try live Sarvam AI</h2><p className="text-xs text-zinc-600">{access.accessReady ? "Enter the judge demo code. Local practice is available without it." : "Live judge access is being configured. Local practice remains available."}</p></div>{access.accessReady && <form onSubmit={unlock} className="flex flex-wrap items-center gap-2"><input type="password" aria-label="Judge access code" autoComplete="off" maxLength={256} value={code} onChange={e=>setCode(e.target.value)} className="min-w-0 max-w-full border rounded-xl px-3 py-2 text-sm" placeholder="Access code"/><button type="submit" disabled={unlocking || !code} className="bg-[#10121B] text-white rounded-full px-4 py-2 text-xs font-bold disabled:opacity-50">{unlocking ? "Unlocking…" : "Unlock"}</button>{accessError && <p role="alert" className="text-xs text-rose-700">{accessError}</p>}</form>}</section></details>;
   return (
-    <div className={day?"min-h-dvh":"min-h-dvh py-0 sm:py-6 md:py-8 px-0 sm:px-4 md:px-6 pb-24 lg:pb-8"}>
-      {day ? <MyDay live={!!apiConfigured&&!offline} offline={offline} retry={refreshStatus} access={judgeAccess}
-        onSkills={()=>{setDay(false);setWelcome(true);}}
-        onProgress={()=>{setDay(false);setWelcome(false);}}/> : welcome ? <PracticeStart onDay={()=>setDay(true)} state={state} live={!!apiConfigured} access={judgeAccess}
-        onStart={start} onDashboard={()=>setWelcome(false)} onNotes={()=>setModal({type:"notes"})}
-        onScan={()=>setModal({type:"scan"})}/> : <>
-      <div className="max-w-[1260px] mx-auto bg-[#10121B] sm:rounded-[32px] shadow-[0_24px_72px_rgba(24,24,27,0.14)] overflow-hidden">
-        <TopDarkHeader
-          activeNav={activeNav}
-          onSelectNav={handleSelectNav}
-          activeFilter={activeFilter}
-          onSelectFilter={handleSelectFilter}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          demoShowcase={state.demoShowcase}
-          onToggleDemoShowcase={() =>
-            setState((prev) => ({ ...prev, demoShowcase: !prev.demoShowcase }))
-          }
-          examShield={state.examShield}
-          quickSave5m={state.quickSave5m}
-          hasUnreadScan={state.scans === 0}
-          apiConfigured={apiConfigured}
-          onOpenNotifications={() => setModal({ type: "profile", tab: "alerts" })}
-          onOpenProfile={() => setModal({ type: "profile", tab: "profile" })}
-        />
-
-        {/* Lower Bento Body overlapping Dark Header Seam */}
-        <main className="relative bg-white rounded-t-[28px] lg:rounded-t-none lg:bg-transparent -mt-12 lg:-mt-16">
-          {/* Desktop white canvas behind bottom half of top row and lower Bento grid */}
-          <div
-            className="hidden lg:block absolute inset-x-0 top-[82px] bottom-0 bg-white rounded-tl-[28px]"
-            aria-hidden="true"
-          />
-
-          <div className="relative z-10 px-4 sm:px-6 pb-6 pt-4 lg:pt-0 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,31fr)_minmax(0,69fr)] gap-5 items-start">
-            <div className="lg:col-span-2 bg-white rounded-3xl px-1 pb-1">
-              <PracticeList state={state} query={searchQuery} onStart={start} onChoose={()=>setWelcome(true)} onNotes={()=>setModal({type:"notes"})}/>
-              <div className="px-4">{judgeAccess}</div>
+    <div className="kairo-app">
+      <header className="kairo-head">
+        <div className="brand"><svg aria-hidden="true" viewBox="0 0 32 32"><path fill="#184737" d="M2 4h7v24H2zM11 16 23 4h8L19 16l12 12h-8z"/><circle cx="15" cy="6" r="3" fill="#cd6037"/></svg>Kairo</div>
+        <nav aria-label="Main">
+          {(["day","practice","progress"] as const).map((id,i)=>
+            <button key={id} id={"view-"+id} aria-current={view===id||(view==="details"&&id==="practice")||(view==="week"&&id==="progress")?"page":undefined}
+              onClick={()=>go(id==="progress"&&view!=="practice"&&!state.wins.length?"week":id)}>
+              <span className="nav-label">{React.createElement([CalendarDays,BookOpen,ChartNoAxesColumn][i],{"aria-hidden":true,size:18})}{["My day","Practise a skill","Progress"][i]}</span>
+              <small>{[focusStatus||"Tasks & focus","German & coding","Day & skills"][i]}</small>
+            </button>)}
+        </nav>
+        <div className="account-actions"><button className="guide-toggle" aria-expanded={guide} aria-controls="quick-guide" onClick={()=>showGuide(!guide)}>
+          {guide?"Close guide":"Quick guide"}
+        </button><AccountButton/></div>
+      </header>
+      <section hidden={!guide} id="quick-guide">
+        <button onClick={()=>go("day")}><b>Start a task</b>Type one small step for a two-minute timer, or add an activity to your schedule.</button>
+        <button onClick={()=>go("practice")}><b>Try a question</b>Choose German or coding. A wrong answer gives you a hint.</button>
+        <button onClick={()=>go("week")}><b>Check progress</b>See time spent and tasks finished this week, or review your skill practice.</button>
+      </section>
+      {(view==="progress"||view==="week")&&<nav aria-label="Progress views" className="report-switch">
+        <button id="weekly-report" aria-pressed={view==="week"} onClick={()=>go("week","weekly-report")}>My week</button>
+        <button id="skills-report" aria-pressed={view==="progress"} onClick={()=>go("progress","skills-report")}>Skill progress</button>
+      </nav>}
+      <div hidden={view!=="day"&&view!=="week"}>
+        <MyDay weekly={view==="week"} onReturn={()=>go("day")} onFocusStatus={setFocusStatus} live={!!apiConfigured&&!offline} offline={offline} retry={refreshStatus} access={judgeAccess}/>
+      </div>
+      {view!=="day" && storageError && <p role="alert" className="p-4">Skill progress is temporary. Browser storage is unavailable or unreadable.</p>}
+      {(view==="practice"||view==="progress") && <PracticeStart progress={view==="progress"} offline={offline} saved={!storageError} state={state} live={!!apiConfigured} access={judgeAccess}
+        onStart={start} onDashboard={()=>go("details")} onNotes={()=>setModal({type:"notes"})}
+        onScan={()=>setModal({type:"scan"})}/>}
+      {view==="details" && <main id="view-details" tabIndex={-1} className="tool-room">
+        <header>
+          <div>
+            <button className="back-skill" onClick={()=>go("practice")}>&larr; Back to practice</button>
+            <h1>Practice tools</h1>
+          </div>
+          <div className="tool-score">
+            <small>{metrics.isDemo?"Sample statistics":"Your practice"}</small>
+            <strong>{metrics.streak}-day streak &middot; {metrics.xp} XP</strong>
+            {metrics.isDemo&&<button onClick={()=>setState(prev=>({...prev,demoShowcase:false}))}>Show my progress</button>}
+          </div>
+        </header>
+        <div className="tool-columns">
+          <section>
+            <h2>Switch skill</h2>
+            <div className="skill-choice">
+              {(["german","dsa"] as const).map(id=><button key={id} aria-pressed={state.activeTrack===id}
+                onClick={()=>{setSearchQuery("");handleSelectFilter(id);}}>{id==="german"?"German":"Coding"}</button>)}
             </div>
+            <input type="search" aria-label="Search both skills" placeholder="Search both skills" value={searchQuery} onChange={event=>setSearchQuery(event.target.value)}/>
+            <PracticeList state={state} query={searchQuery} onStart={start}/>
+            <button className="tool-row" onClick={()=>setModal({type:"notes"})}><BookOpen/><span>Use my notes<small>Make temporary questions from your own text.</small></span><ArrowRight/></button>
+          </section>
+          <section>
+            <h2>Review and restart</h2>
+            <button className="tool-row" onClick={()=>setModal({type:"scan"})}><RotateCcw/><span>Check my recall<small>{apiConfigured?"Answer three questions for a Sarvam Prism review.":"Say your answers aloud and check them yourself. No mic needed."}</small></span><ArrowRight/></button>
+            {apiConfigured&&<button className="tool-row" onClick={()=>setModal({type:"voice"})}><Mic/><span>Speak a goal<small>Use Sarvam to make a practice plan.</small></span><ArrowRight/></button>}
+            <button className="tool-row" onClick={()=>setModal({type:"refresher",topicId:refresherTopicId,initialTab:"refresher"})}><BookOpen/><span>One-minute refresher<small>{QUEST_BANK[refresherTopicId]?.title}</small></span><ArrowRight/></button>
+            <button className="tool-row" onClick={()=>setModal({type:"profile",tab:"profile"})}><Award/><span>Badges and weekly report<small>See milestones and this week&apos;s practice.</small></span><ArrowRight/></button>
+            <button className="tool-row" onClick={()=>setModal({type:"shield"})}><Shield/><span>Exam Shield<small>{state.examShield?"Your streak is protected. Resume when ready.":"Pause your streak without losing it."}</small></span><ArrowRight/></button>
+            {judgeAccess}
+          </section>
+        </div>
+        <details className="tool-more">
+          <summary>Detailed statistics and extra options</summary>
+          <div className="extra-options">
+            <button onClick={()=>handleSelectFilter("quicksave")}>{state.quickSave5m?"Turn off quick practice":"Start quick practice"}</button>
+            <button onClick={()=>setModal({type:"profile",tab:"squad"})}>Squad preview</button>
+            <button onClick={()=>setModal({type:"profile",tab:"alerts"})}>Practice alerts</button>
+          </div>
+          <div className="grid lg:grid-cols-[minmax(0,31fr)_minmax(0,69fr)] gap-5 items-start">
             {/* Left Column (~30% width) */}
             <LeftOverviewColumn
               leftMode={leftMode}
@@ -282,43 +320,15 @@ export function HabitForgeDashboard() {
               </div>
             </div>
           </div>
-        </main>
-      </div>
-
-      {/* Mobile Sticky Bottom Navigation */}
-      <nav
-        aria-label="Mobile navigation"
-        className="lg:hidden fixed bottom-3 left-3 right-3 z-40 rounded-full bg-[#10121B]/95 backdrop-blur-md border border-white/10 p-1.5 shadow-xl grid grid-cols-4 gap-1"
-      >
-        {[
-          { id: "home" as const, label: "Home", Icon: Home },
-          { id: "comeback" as const, label: "Return", Icon: RotateCcw },
-          { id: "voice" as const, label: "Voice", Icon: Mic },
-          { id: "shield" as const, label: "Shield", Icon: Shield },
-        ].map(({ id, label, Icon }) => {
-          const active = activeNav === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => handleSelectNav(id)}
-              className={`py-2 rounded-full flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold cursor-pointer ${
-                active ? "bg-[#55E6DC] text-[#10121B]" : "text-zinc-300"
-              }`}
-            >
-              <Icon className="w-4 h-4" />
-              <span>{label}</span>
-            </button>
-          );
-        })}
-      </nav>
-
-      </>}
+        </details>
+      </main>}
       <InteractiveModals
+        saved={!storageError}
+        onProgress={()=>{setModal(null);go("progress");}}
         modal={modal}
         onClose={() => {
           setModal(null);
-          setActiveNav("home");
+
         }}
         state={state}
         apiConfigured={apiConfigured}

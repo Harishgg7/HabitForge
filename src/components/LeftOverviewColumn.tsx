@@ -1,5 +1,6 @@
 "use client";
 
+import {practiceQuestions} from "@/lib/forge-data";
 import React from "react";
 import { BarChart3, ChevronDown, Code2, Flame, Mic, Shield } from "lucide-react";
 import { CircularProgressRing, GlossyFlameIcon, GlossyGemIcon } from "./PastelIcons";
@@ -188,7 +189,7 @@ export function LeftOverviewColumn({
             </div>
             <div className="min-w-0">
               <p className="text-[13.5px] font-bold text-[#10121B] truncate">DSA Mastery</p>
-              <p className="text-[11.5px] text-zinc-500 tabular-nums">3 topics · 30 XP each</p>
+              <p className="text-[11.5px] text-zinc-500 tabular-nums">{practiceQuestions("dsa").length} questions · 30 XP each</p>
             </div>
           </div>
           <CircularProgressRing value={dsaPct} size={42} strokeWidth={4.5} color="#39CBBF" label={`${dsaPct}%`} />
@@ -205,7 +206,7 @@ export function LeftOverviewColumn({
             </div>
             <div className="min-w-0">
               <p className="text-[13.5px] font-bold text-[#10121B] truncate">German Voice</p>
-              <p className="text-[11.5px] text-zinc-500 tabular-nums">3 topics · 30 XP each</p>
+              <p className="text-[11.5px] text-zinc-500 tabular-nums">{practiceQuestions("german").length} questions · 30 XP each</p>
             </div>
           </div>
           <CircularProgressRing value={germanPct} size={42} strokeWidth={4.5} color="#267ACC" label={`${germanPct}%`} />

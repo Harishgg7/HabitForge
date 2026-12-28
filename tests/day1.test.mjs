@@ -238,7 +238,7 @@ test("built Next.js app serves dashboard, /api/status, /api/tracks, and blocks c
     process.execPath,
     [path.join(process.cwd(), "node_modules/next/dist/bin/next"), "start", "-H", "127.0.0.1", "-p", String(port)],
     {
-      env: { ...process.env, SARVAM_API_KEY: "test-only-sentinel" },
+      env: { ...process.env, KAIRO_TEST_DB:"1", SARVAM_API_KEY: "test-only-sentinel" },
       stdio: ["ignore", "pipe", "pipe"],
     }
   );
@@ -257,6 +257,35 @@ test("built Next.js app serves dashboard, /api/status, /api/tracks, and blocks c
     }
     assert.equal(ready, true, "Next.js server did not become ready in time");
 
+    const postAccount=(body,cookie="",origin=base)=>fetch(base+"/api/account",{
+      method:"POST",headers:{"Content-Type":"application/json",origin,cookie},body:JSON.stringify(body)
+    });
+    assert.equal((await postAccount({action:"session"},"","https://other.invalid")).status,403);
+    const login=await postAccount({action:"register",name:"check",password:"temporary fixture only"});
+    assert.equal(login.status,200);
+    const header=login.headers.getSetCookie().find(value=>value.startsWith("kairo_account_v1="));
+    assert.ok(header.includes("Path=/api/account"));
+    assert.match(header,/HttpOnly/i);
+    assert.match(header,/SameSite=strict/i);
+    const cookie=header.split(";")[0];
+    const profile=(await (await postAccount({action:"session"},cookie)).json()).profile;
+    const staleLogin=await postAccount({action:"login",name:"check",password:"temporary fixture only"},cookie);
+    assert.equal(staleLogin.status,409);
+    assert.equal((await staleLogin.json()).reason,"active-session");
+    assert.equal(staleLogin.headers.get("set-cookie"),null);
+    assert.equal((await postAccount({action:"logout"})).status,401);
+    assert.equal((await postAccount({action:"logout",binding:"stale"},cookie)).status,401);
+    assert.equal(profile.name,"check");
+    assert.ok(!("verifier" in profile));
+    const snapshot={action:"save",binding:profile.binding,revision:0,journal:JSON.stringify({entries:[],habits:[],checkins:{}}),skills:null};
+    assert.equal((await postAccount(snapshot)).status,401);
+    assert.equal((await postAccount({...snapshot,journal:"{}"},cookie)).status,400);
+    assert.equal((await postAccount(snapshot,cookie)).status,200);
+    assert.equal((await postAccount(snapshot,cookie)).status,200);
+    assert.equal((await postAccount({...snapshot,journal:null},cookie)).status,409);
+    assert.equal((await postAccount({action:"logout",binding:profile.binding},cookie)).status,200);
+    assert.equal((await postAccount(snapshot,cookie)).status,401);
+
     const homeRes = await fetch(base);
     assert.equal(homeRes.status, 200);
     const html = await homeRes.text();
@@ -264,7 +293,11 @@ test("built Next.js app serves dashboard, /api/status, /api/tracks, and blocks c
     assert.ok(!html.includes(">HabitForge<"));
     assert.ok(html.includes("Kairo Rewind"));
     assert.ok(html.includes("Add activity"));
-    assert.ok(html.includes("Practise skills"));
+    const navigation = html.slice(html.indexOf('<nav aria-label="Main"'),html.indexOf('</nav>'));
+    for (const label of ["My day","Practise a skill","German &amp; coding","Progress"]) {
+      assert.ok(navigation.includes(label),label);
+    }
+    assert.ok(html.includes("Quick guide"));
     assert.ok(html.includes('class="focus-panel"'));
     assert.ok(html.includes('aria-label="Week"'));
     assert.ok(html.includes("Opening your day"));

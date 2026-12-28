@@ -1,10 +1,11 @@
 "use client";
 
+import {useAccount} from "./Account";
 import {Fragment,useEffect,useState,useRef, type ReactNode} from "react";
-import {ArrowRight, BookOpen, Footprints, Laptop, Check, ChevronLeft, ChevronRight, Ellipsis, Play, Plus, Sparkles, Timer} from "lucide-react";
+import {BookOpen, Footprints, Laptop, Check, ChevronLeft, ChevronRight, Ellipsis, Play, Plus, Sparkles, Timer} from "lucide-react";
 import {DayLandscape} from "./DayLandscape";
 import {ScanMic} from "./ScanMic";
-import {readJournal,startFocus,finishFocus,validPlan,weekOf,dayPeriod,fitDay,dateKey,shift,dayEntries,put,elapsed,settle,summary,insight,rescue,conflicts,emptyJournal,
+import {weekReport,readJournal,startFocus,finishFocus,validPlan,weekOf,dayPeriod,fitDay,dateKey,shift,dayEntries,put,elapsed,settle,summary,insight,rescue,conflicts,emptyJournal,
   type Journal,type Entry,type Plan} from "@/lib/day";
 import "./my-day.css";
 
@@ -32,7 +33,9 @@ async function ask(input:object){
   return data;
 }
 
-export function MyDay({live,offline,retry,access,onSkills,onProgress}:{live:boolean;offline:boolean;retry:()=>Promise<void>;access:ReactNode;onSkills:()=>void;onProgress:()=>void}){
+export function MyDay({weekly,onReturn,live,offline,retry,access,onFocusStatus}:{weekly:boolean;onReturn:()=>void;onFocusStatus:(label:string)=>void;live:boolean;offline:boolean;retry:()=>Promise<void>;access:ReactNode}){
+  const {store,name:accountName}=useAccount();
+  const [reportDate,pickDate]=useState("");
   const [journal,set]=useState<Journal>(emptyJournal);
   const [quick,setQuick]=useState("");
   const [retrying,setRetrying]=useState(false);
@@ -43,14 +46,16 @@ export function MyDay({live,offline,retry,access,onSkills,onProgress}:{live:bool
   const [now,update]=useState(0);
   const [selected,select]=useState("");
   const today=now?dateKey(new Date(now)):"";
-  const date=selected||today;
+  const [edit,change]=useState<Entry|null>(null);
+  const original=useRef<string|undefined>(undefined);
+  const date=edit?.date||selected||today;
   const items=dayEntries(journal,date);
   const timer=journal.timer;
   const active=timer && dayEntries(journal,timer.date).find(x=>x.id===timer.id);
   const spent=timer?elapsed(timer,now):0;
   const left=timer?timer.left-spent:0;
   const checkin=journal.checkins[date]||{energy:"Steady",note:""};
-  const [edit,change]=useState<Entry|null>(null);
+
   const [repeat,repeatSet]=useState(false);
   const [target,choose]=useState("");
   const [reason,why]=useState<keyof typeof rescue>();
@@ -76,7 +81,7 @@ export function MyDay({live,offline,retry,access,onSkills,onProgress}:{live:bool
 
   useEffect(()=>{
     try{
-      const saved=localStorage.getItem(KEY);
+      const saved=store.getItem(KEY);
       if(saved!==null){
         const restored=readJournal(saved);
         const settled=settle(restored,Date.now(),"tick");
@@ -88,18 +93,19 @@ export function MyDay({live,offline,retry,access,onSkills,onProgress}:{live:bool
     function sync(e:StorageEvent){
       if(e.key!==KEY&&e.key!==null)return;
       try{
-        const raw=localStorage.getItem(KEY);
+        const raw=store.getItem(KEY);
         set(raw?settle(readJournal(raw),Date.now(),"tick"):emptyJournal);
-        change(null);why(undefined);say("Updated from another tab.");
+        say("Updated from another tab. Your open draft is still here.");
       }catch{warn(true);}
     }
+    if(accountName)return;
     window.addEventListener("storage",sync);
     return ()=>window.removeEventListener("storage",sync);
   },[]);
   useEffect(()=>{
     if(ready && !storageError) try{
       const raw=JSON.stringify(journal);
-      if(localStorage.getItem(KEY)!==raw) localStorage.setItem(KEY,raw);
+      if(store.getItem(KEY)!==raw) store.setItem(KEY,raw);
     }catch{warn(true);}
   },[journal,ready,storageError]);
   useEffect(()=>{
@@ -117,6 +123,8 @@ export function MyDay({live,offline,retry,access,onSkills,onProgress}:{live:bool
   const actual=total.seconds+(timer?.date===date?spent:0);
   const open=items.filter(x=>!x.done&&!x.skipped);
   const completedSession=finished?.date===date&&open.find(x=>x.id===finished.id);
+  const status=timer?(timer.started===null?"Paused":"Focusing"):completedSession?"Time logged":"";
+  useEffect(()=>onFocusStatus(status),[status,onFocusStatus]);
   const next=open.find(x=>x.id===target)||open[0];
   const progress=items.length?Math.round(100*total.done/items.length):0;
   const recurring=journal.habits.find(x=>x.id===edit?.id);
@@ -142,13 +150,17 @@ export function MyDay({live,offline,retry,access,onSkills,onProgress}:{live:bool
     if(done)choose("");
   }
   function editItem(item:Entry){
+    original.current=JSON.stringify(items.find(x=>x.id===item.id));
     repeatSet(false);change(item);planMode(false);say("");setFinished(null);
   }
+  const editConflict=!!edit&&(original.current!==JSON.stringify(items.find(x=>x.id===edit.id))||
+    (timer?.date===edit.date&&timer.id===edit.id));
   function save(){
-    if(!edit?.title.trim()||busy)return;
+    if(!edit?.title.trim()||busy||editConflict)return;
     const e={...edit,title:edit.title.trim(),firstStep:edit.firstStep?.trim()||undefined};
     const j=put(journal,e);
     if(repeat&&!recurring)j.habits=[...j.habits,{id:e.id,from:date,title:e.title,time:e.time,minutes:e.minutes,firstStep:e.firstStep}];
+    if(edit.date!==today)select(edit.date);
     set(j);change(null);choose("");why(undefined);setQuick("");say(editingExisting?"Changes saved.":"Activity added to your schedule.");
     if(date===today&&!timer)requestAnimationFrame(()=>document.getElementById("rescue")?.scrollIntoView({block:"start"}));
   }
@@ -192,6 +204,52 @@ export function MyDay({live,offline,retry,access,onSkills,onProgress}:{live:bool
   const headline=date===today?"Today":date===shift(today,1)?"Tomorrow":displayDate?.toLocaleDateString("en-US",{weekday:"long"});
   const focusSeconds=(e:Entry)=>e.minutes*60>e.seconds?e.minutes*60-e.seconds:300;
   const clock=(time:string)=>time?(Number(time.slice(0,2))%12||12)+time.slice(2)+(time<"12:00"?" am":" pm"):"Flexible";
+  if(weekly && ready){
+    const week=weekReport(journal,today,now);
+    const selectedDay=week.days.find(d=>d.date===reportDate)??week.days[6];
+    const peak=Math.max(1,...week.days.map(d=>d.seconds));
+    const label=(day:string,short=false)=>new Date(day+"T12:00:00").toLocaleDateString("en-US",
+      short?{weekday:"short"}:{weekday:"long",month:"short",day:"numeric"});
+    return <main className="my-day study weekly">
+      <aside className="focus-panel">
+        <DayLandscape/>
+        <div className="focus-copy">
+          <div className="eyebrow">Last seven days</div>
+          <h1>{week.activeDays?duration(week.seconds)+" logged":"Your week"}</h1>
+          <p>{week.activeDays?week.done+" completed "+(week.done===1?"task":"tasks")+" across "+week.activeDays+" active "+(week.activeDays===1?"day.":"days."):"Even a two-minute start counts. Log time or finish a task to see it here."}</p>
+        </div>
+      </aside>
+      <section className="planner">
+        <div className="day-bar"><h2>Time by day</h2><small>{storageError?"Temporary session":"Last 7 days"}</small></div>
+        <p>Pick a day to see what you worked on.</p>
+        <div className="week-plot">
+          {week.days.map(d=><button key={d.date} aria-pressed={d===selectedDay} aria-label={label(d.date)+", "+duration(d.seconds)+" logged, "+d.done+" completed"} onClick={()=>pickDate(d.date)}>
+            <span className="plot-value">{d.seconds>=3600?Number((d.seconds/3600).toFixed(1))+"h":d.seconds>=60?Math.floor(d.seconds/60)+"m":d.seconds?d.seconds+"s":"-"}</span>
+            <span className="column"><span style={{height:d.seconds?Math.max(4,100*d.seconds/peak)+"%":"0"}}/></span>
+            <span>{d.date===today?"Today":label(d.date,true)}</span>
+            <b>{Number(d.date.slice(-2))}</b>
+          </button>)}
+        </div>
+        <section className="week-detail">
+          <div aria-live="polite"><h2>{label(selectedDay.date)}</h2>
+          <p>{selectedDay.done} of {selectedDay.count} complete</p></div>
+          <p>{duration(selectedDay.seconds)} logged</p>
+          {selectedDay.items.map(e=>{
+            const isActive=timer?.date===e.date&&timer.id===e.id;
+            return <div className="week-row" key={e.id}>
+              <span>{e.title}<small>{isActive?status:e.done?"Done":e.skipped?"Skipped":"Open"}</small></span>
+              <span>{duration(e.seconds+(isActive?spent:0))}</span>
+            </div>;
+          })}
+          {!selectedDay.count&&<p>No activities recorded.</p>}
+        </section>
+        <button className="ink" onClick={()=>{
+          if(!locked&&!planning&&!quick.trim()&&date!==selectedDay.date)move(selectedDay.date);
+          onReturn();
+        }}>{locked||planning||quick.trim()?"Return to planner":selectedDay.date===today?"Open today":"Open this day"}</button>
+      </section>
+    </main>;
+  }
   return <main className="my-day">
     <aside id="rescue" className="focus-panel">
       <DayLandscape/>
@@ -201,10 +259,11 @@ export function MyDay({live,offline,retry,access,onSkills,onProgress}:{live:bool
 
           <div className="countdown" role="timer">{String(Math.floor(left/60)).padStart(2,"0")}:{String(left%60).padStart(2,"0")}</div>
           <progress max={timer.length||timer.left||1} value={Math.max(0,(timer.length||timer.left)-left)} aria-label="Session elapsed"/>
-          <p>{active.firstStep||"Time is logged automatically."}</p>
+          {active.firstStep&&<p>{active.firstStep}</p>}
+          <p>Time counts down while you work. Stop to log time and keep the task open, or mark it done.</p>
           <div className="actions">
             <button className="ink" onClick={()=>{const n=Date.now();update(n);set(timer.started===null?{...journal,timer:{...timer,started:n}}:settle(journal,n,"pause"));}}>{timer.started===null?"Resume":"Pause"}</button>
-            <button className="link" onClick={()=>end(false)}>End &amp; log</button>
+            <button className="link" onClick={()=>end(false)}>Stop &amp; log</button>
             <button className="finish" onClick={()=>end(true)}><Check size={16}/>Mark done</button>
           </div>
         </>:!ready?<p role="status">Opening your day…</p>:quickStart?<form className="quick" onSubmit={e=>{
@@ -213,9 +272,9 @@ export function MyDay({live,offline,retry,access,onSkills,onProgress}:{live:bool
         }}>
           <div className="eyebrow">Two-minute start</div>
           <h2><label htmlFor="quick-action">What are you putting off?</label></h2>
-          <p>Pick one small action. We’ll time the first two minutes.</p>
-          <input id="quick-action" value={quick} maxLength={100} placeholder="e.g. Open my project notes" onChange={e=>setQuick(e.target.value)}/>
-          <button className="ink" disabled={locked||!quick.trim()}><Play size={14} fill="currentColor"/>Start 2 minutes</button>
+            <p id="quick-hint">Type one small step to start a two-minute timer.</p>
+            <input id="quick-action" aria-describedby="quick-hint" value={quick} maxLength={100} placeholder="e.g. Open my notes" onChange={e=>setQuick(e.target.value)}/>
+            <button className="ink" disabled={locked||!quick.trim()}><Play size={14} fill="currentColor"/><span>Start 2 min<span className="full-unit">utes</span></span></button>
         </form>:completedSession&&date===today?<div role="status">
           <div className="eyebrow">Session complete</div>
           <h2>{completedSession.title}</h2>
@@ -314,6 +373,12 @@ export function MyDay({live,offline,retry,access,onSkills,onProgress}:{live:bool
         </div>}
         {edit&&<form ref={editorRef} className="day-box violet" onKeyDown={e=>{if(e.key==="Escape"&&!busy)change(null);}} onSubmit={e=>{e.preventDefault();save();}}>
           <div className="day-bar"><h3>{editingExisting?"Edit this day":"What do you want to do?"}</h3><button type="button" disabled={!!busy} onClick={()=>change(null)}>Cancel</button></div>
+          <small>For {displayDate?.toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"})}</small>
+          {editConflict&&<div className="draft-warning" role="alert">
+            <b>This activity changed while you were editing.</b>
+            <p>Keep the latest record and its logged time. You can make a separate draft from your edits or cancel.</p>
+            <button type="button" className="soft" onClick={()=>editItem({...makeEntry({title:edit.title,minutes:edit.minutes,time:""},edit.date),firstStep:edit.firstStep})}>Make a separate draft</button>
+          </div>}
           <label>Activity name<input autoFocus required aria-label="Activity name" placeholder="Walk, finish a report, call a friend…" maxLength={100} value={edit.title} onChange={e=>change({...edit,title:e.target.value})}/></label>
           {live&&<><p>Voice input sends audio to Sarvam for transcription.</p><ScanMic label="activity" prompt="Speak activity" disabled={!!busy} onBusy={b=>wait(b?"mic":"")} onText={t=>change({...edit,title:t.slice(0,100)})}/></>}
           <label>First small step (optional)<input maxLength={95} placeholder="Write one sentence" value={edit.firstStep||""} onChange={e=>change({...edit,firstStep:e.target.value})}/></label>
@@ -326,9 +391,9 @@ export function MyDay({live,offline,retry,access,onSkills,onProgress}:{live:bool
           {!recurring&&date>=today&&<label className="flex items-center gap-2"><input type="checkbox" checked={repeat} onChange={e=>repeatSet(e.target.checked)}/>Repeat every day</label>}
           {recurring&&<p>Edits apply to this day only.</p>}
           {conflicts([...items.filter(x=>x.id!==edit.id),edit])&&<p>Heads up, a time slot overlaps or extends past midnight.</p>}
-          <div className="flex gap-2 flex-wrap"><button className="ink" disabled={!edit.title.trim()||!!busy}>{editingExisting?"Save changes":"Save activity"}</button>
-            {recurring&&!recurring.until&&<button type="button" disabled={!!busy} onClick={()=>{set({...journal,habits:journal.habits.map(h=>h.id===edit.id?{...h,until:shift(date,1)}:h)});change(null);}}>Stop repeating after this day</button>}
-            {editingExisting&&!recurring&&<button type="button" disabled={!!busy} onClick={()=>{if(confirm("Remove this activity and its logged time?")){set({...journal,entries:journal.entries.filter(x=>x.id!==edit.id)});change(null);}}}>Remove</button>}
+          <div className="flex gap-2 flex-wrap"><button className="ink" disabled={editConflict||!edit.title.trim()||!!busy}>{editingExisting?"Save changes":"Save activity"}</button>
+            {!editConflict&&recurring&&!recurring.until&&<button type="button" disabled={!!busy} onClick={()=>{set({...journal,habits:journal.habits.map(h=>h.id===edit.id?{...h,until:shift(date,1)}:h)});change(null);}}>Stop repeating after this day</button>}
+            {!editConflict&&editingExisting&&!recurring&&<button type="button" disabled={!!busy} onClick={()=>{if(confirm("Remove this activity and its logged time?")){set({...journal,entries:journal.entries.filter(x=>x.id!==edit.id||x.date!==edit.date)});change(null);}}}>Remove</button>}
           </div>
         </form>}
         {ready&&!items.length&&!edit&&!planning&&<div className="day-empty">
@@ -354,7 +419,10 @@ export function MyDay({live,offline,retry,access,onSkills,onProgress}:{live:bool
               </div>
               <small>{e.minutes?duration(e.minutes*60):"Unplanned"}</small>
               {!e.done&&!running&&date===today?<button className="play" disabled={!!timer||locked} aria-label={"Focus on "+e.title} onClick={()=>begin(e,focusSeconds(e))}><Play size={16}/></button>:running?<button aria-label="View timer" onClick={()=>document.getElementById("rescue")?.scrollIntoView()}><Timer size={17}/></button>:<span className="play"/>}
-              <details name="activity-options" className="options" onKeyDown={event=>{if(event.key==="Escape"){event.currentTarget.open=false;event.currentTarget.querySelector("summary")?.focus();}}}>
+              <details name="activity-options" className="options" onToggle={event=>{
+                const menu=event.currentTarget;
+                if(menu.open)menu.querySelector("div")?.scrollIntoView({block:"nearest"});
+              }} onKeyDown={event=>{if(event.key==="Escape"){event.currentTarget.open=false;event.currentTarget.querySelector("summary")?.focus();}}}>
                 <summary aria-label={"Options for "+e.title}><Ellipsis size={17}/></summary>
                 <div onClick={event=>event.currentTarget.closest("details")?.removeAttribute("open")}>
                   <button disabled={running||locked} onClick={()=>editItem(e)}>Edit</button>
@@ -374,7 +442,7 @@ export function MyDay({live,offline,retry,access,onSkills,onProgress}:{live:bool
           showReview(!review);
           if(!review)requestAnimationFrame(()=>reviewRef.current?.scrollIntoView({block:"nearest"}));
         }}>Day review &amp; progress <span aria-hidden="true">{review?"−":"+"}</span></button>
-        <small>{storageError?"Temporary session":ready?"Saved in this browser":"Loading…"}</small>
+        <small>{storageError?"Temporary session":ready?accountName?"Local account":"Saved in this browser":"Loading…"}</small>
       </div>
       <section ref={reviewRef} id="review" className="day-review" hidden={!review}>
         <section className="day-box">
@@ -403,8 +471,6 @@ export function MyDay({live,offline,retry,access,onSkills,onProgress}:{live:bool
           </div>:!live&&<p>Voice logging, AI planning and spoken recaps require a live connection and access.</p>}
         </section>
       </section>
-      <nav className="day-bar shortcuts"><button disabled={locked} onClick={onSkills}>Practise skills <ArrowRight size={15}/></button>
-        <button disabled={locked} onClick={onProgress}>Skill progress</button></nav>
       {access}
     </div>
     {error&&<p className="day-error" role="alert">{error} <button onClick={()=>fail("")}>Dismiss</button></p>}

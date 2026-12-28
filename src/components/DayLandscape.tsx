@@ -12,7 +12,7 @@ function grove(x:number,y:number,n:number,scale:number,color:string){
 
 export const DayLandscape=memo(function DayLandscape(){
   return <div className="scenery">
-    <div className="brand"><svg aria-hidden="true" viewBox="0 0 32 32"><path fill="#184737" d="M2 4h7v24H2zM11 16 23 4h8L19 16l12 12h-8z"/><circle cx="15" cy="6" r="3" fill="#cd6037"/></svg>Kairo</div>
+
     <svg className="art" aria-hidden="true" viewBox="0 0 480 240" preserveAspectRatio="none">
     
     <path className="birds" d="M174 69q7-2 11 4 2-7 11-7m15-16q6-2 9 3 3-5 9-5m-86 42q6-2 10 4 3-6 9-6" fill="none" stroke="#355645" strokeWidth="1.7"/>

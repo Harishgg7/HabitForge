@@ -1,5 +1,6 @@
 "use client";
 
+import {useAccount} from "./Account";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Award,
@@ -37,6 +38,8 @@ export type ActiveModal =
   | { type: "profile"; tab?: "profile" | "squad" | "alerts" };
 
 interface InteractiveModalsProps {
+  saved: boolean;
+  onProgress: () => void;
   modal: ActiveModal;
   onClose: () => void;
   state: ForgeState;
@@ -59,6 +62,7 @@ const LANGUAGES = [
 ];
 
 export function InteractiveModals({
+  saved, onProgress,
   modal,
   onClose,
   state,
@@ -87,12 +91,13 @@ export function InteractiveModals({
   return (
     <dialog ref={dialog} aria-label="Kairo practice" onCancel={onClose}
       onClick={e=>{if(e.target===e.currentTarget) onClose();}}
-      className="forge-dialog m-auto w-full max-w-2xl max-h-[92dvh] overflow-y-auto bg-white text-zinc-900 rounded-[26px] shadow-2xl backdrop:bg-black/55 backdrop:backdrop-blur-xs">
+      data-practice={modal.type==="refresher" || undefined}
+      className="forge-dialog m-auto w-full max-w-2xl max-h-[92dvh] overflow-y-auto rounded-[26px] shadow-2xl backdrop:bg-black/55 backdrop:backdrop-blur-xs">
       <div className="p-4 sm:p-7">
         {modal.type === "notes" && <NotesPractice live={!!apiConfigured} onClose={onClose}/>}
         {(modal.type === "voice" || modal.type === "scan") && !apiConfigured ?
           <div className="space-y-4">
-            <ModalHeader badge="FREE PRACTICE" badgeClass="bg-[#55E6DC]" title="Try a recall check"
+            <ModalHeader badge="FREE PRACTICE" badgeClass="bg-[#dae9d3]" title="Try a recall check"
               subtitle="Say your answer aloud, then check it yourself. Your microphone stays off. Live scoring requires judge access." onClose={onClose}/>
             {tracks[state.activeTrack].topics.map(topic=><div key={topic.id} className="bg-zinc-50 rounded-2xl p-4 text-sm">
               <p className="font-bold">{topic.question}</p>
@@ -125,6 +130,7 @@ export function InteractiveModals({
             state={state}
             apiConfigured={apiConfigured}
             onClose={onClose}
+            saved={saved} onProgress={onProgress}
             onNext={onOpenWarmup}
             onCompleteQuest={onCompleteQuest}
           />
@@ -181,7 +187,7 @@ function ModalHeader({
         <span className={`inline-block px-3 py-1 rounded-full text-[11px] font-bold ${badgeClass}`}>
           {badge}
         </span>
-        <h2 className="text-[22px] font-extrabold tracking-tight text-[#10121B] mt-2">{title}</h2>
+        <h2 className="text-[22px] font-extrabold tracking-tight text-[#163f35] mt-2">{title}</h2>
         <p className="text-sm text-zinc-500 mt-0.5">{subtitle}</p>
       </div>
       <button
@@ -215,7 +221,10 @@ function VoiceDrawerContent({
 }) {
   const [mode, setMode] = useState<"checkin" | "goal">("checkin");
   const [lang, setLang] = useState("codemix");
-  const [selectedTopic, setSelectedTopic] = useState(nextPractice(state.activeTrack,state.wins).id);
+  const [selectedTopic, setSelectedTopic] = useState(() => {
+    const supported = tracks[state.activeTrack].topics;
+    return (supported.find(topic=>!state.wins.includes(topic.id)) ?? supported[0]).id;
+  });
   const [transcript, setTranscript] = useState("");
   const [recording, setRecording] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -276,7 +285,7 @@ function VoiceDrawerContent({
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || "Goal generation failed.");
             onSaveVoicePlan(data);
-            setStatusMsg("Saved 5-step 15-minute plan to this browser.");
+            setStatusMsg("Your five-step practice plan is ready.");
           } else {
             setStatusMsg("Transcribing spoken recall with Sarvam Saaras v4...");
             const res = await fetch("/api/transcribe", {
@@ -342,7 +351,7 @@ function VoiceDrawerContent({
     <div className="space-y-5">
       <ModalHeader
         badge="VOICE CHECK-IN · SARVAM SAARAS & PRISM"
-        badgeClass="bg-[#55E6DC] text-[#10121B]"
+        badgeClass="bg-[#dae9d3] text-[#163f35]"
         title="Speak your recall or goal"
         subtitle="Explain a concept aloud in Tamil, Hindi, English, or code-mix."
         onClose={onClose}
@@ -355,7 +364,7 @@ function VoiceDrawerContent({
             type="button"
             onClick={() => setMode("checkin")}
             className={`px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer ${
-              mode === "checkin" ? "bg-[#10121B] text-white" : "text-zinc-600"
+              mode === "checkin" ? "bg-[#163f35] text-white" : "text-zinc-600"
             }`}
           >
             Recall Check-In
@@ -364,7 +373,7 @@ function VoiceDrawerContent({
             type="button"
             onClick={() => setMode("goal")}
             className={`px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer ${
-              mode === "goal" ? "bg-[#10121B] text-white" : "text-zinc-600"
+              mode === "goal" ? "bg-[#163f35] text-white" : "text-zinc-600"
             }`}
           >
             New 15m Goal Plan
@@ -379,7 +388,7 @@ function VoiceDrawerContent({
               onClick={() => setLang(l.id)}
               className={`px-3 py-1 rounded-full text-xs font-semibold border cursor-pointer ${
                 lang === l.id
-                  ? "bg-[#E4EAFF] border-[#7382FF] text-[#10121B]"
+                  ? "bg-[#e5ecde] border-[#7382FF] text-[#163f35]"
                   : "bg-white border-zinc-200 text-zinc-600"
               }`}
             >
@@ -390,12 +399,12 @@ function VoiceDrawerContent({
       </div>
 
       {/* Live Recorder Card */}
-      <div className="rounded-[24px] bg-[#55E6DC]/55 border border-[#BEE53D] p-5 flex flex-col items-center text-center gap-4">
+      <div className="rounded-[24px] bg-[#dae9d3]/55 border border-[#BEE53D] p-5 flex flex-col items-center text-center gap-4">
         <div className="flex items-center gap-1.5 h-8" aria-hidden="true">
           {[14, 24, 32, 20, 28, 16, 26, 18].map((h, i) => (
             <span
               key={i}
-              className={`w-1.5 rounded-full bg-[#10121B] transition-all ${
+              className={`w-1.5 rounded-full bg-[#163f35] transition-all ${
                 recording ? "animate-pulse" : "opacity-35"
               }`}
               style={{ height: recording ? `${h}px` : "10px" }}
@@ -410,7 +419,7 @@ function VoiceDrawerContent({
           className={`w-16 h-16 rounded-full flex items-center justify-center transition-transform cursor-pointer shadow-lg disabled:opacity-45 ${
             recording
               ? "bg-[#267ACC] text-white scale-105"
-              : "bg-[#10121B] text-white hover:scale-105"
+              : "bg-[#163f35] text-white hover:scale-105"
           }`}
           aria-label={recording ? "Stop recording" : "Start voice recording"}
         >
@@ -424,7 +433,7 @@ function VoiceDrawerContent({
         </button>
 
         <div>
-          <p className="text-sm font-bold text-[#10121B]">
+          <p className="text-sm font-bold text-[#163f35]">
             {recording
               ? "Listening... Tap stop when finished (max 29s)"
               : mode === "goal"
@@ -449,7 +458,7 @@ function VoiceDrawerContent({
               id="voice-topic"
               value={selectedTopic}
               onChange={(e) => {setSelectedTopic(e.target.value);setTranscript("");setLastRecall(null);}}
-              className="text-xs font-bold rounded-full bg-zinc-100 px-3 py-1.5 text-[#10121B]"
+              className="text-xs font-bold rounded-full bg-zinc-100 px-3 py-1.5 text-[#163f35]"
             >
               {allTopics.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -476,7 +485,7 @@ function VoiceDrawerContent({
             <button
               type="button"
               onClick={() => setTranscript(activeTopicObj.example)}
-              className="text-xs font-bold text-zinc-500 hover:text-[#10121B] cursor-pointer"
+              className="text-xs font-bold text-zinc-500 hover:text-[#163f35] cursor-pointer"
             >
               Fill sample answer
             </button>
@@ -484,7 +493,7 @@ function VoiceDrawerContent({
               type="button"
               disabled={busy || !transcript.trim() || apiConfigured === false}
               onClick={submitRecallToPrism}
-              className="px-5 py-2.5 rounded-full bg-[#10121B] text-white text-xs font-bold disabled:opacity-45 cursor-pointer"
+              className="px-5 py-2.5 rounded-full bg-[#163f35] text-white text-xs font-bold disabled:opacity-45 cursor-pointer"
             >
               Score with Sarvam Prism →
             </button>
@@ -494,7 +503,7 @@ function VoiceDrawerContent({
       ) : (
         state.voicePlan && (
           <div className="space-y-2.5">
-            <p className="text-sm font-bold text-[#10121B]">
+            <p className="text-sm font-bold text-[#163f35]">
               Saved Voice Plan: {state.voicePlan.goal}
             </p>
             <div className="space-y-2">
@@ -507,7 +516,7 @@ function VoiceDrawerContent({
                     onClick={() => onTogglePlanStep(idx)}
                     className={`w-full text-left p-3.5 rounded-2xl border transition-all flex items-start justify-between gap-3 cursor-pointer ${
                       done
-                        ? "bg-[#55E6DC]/40 border-[#39CBBF]"
+                        ? "bg-[#dae9d3]/40 border-[#9eb89f]"
                         : "bg-zinc-50 border-zinc-100 hover:bg-zinc-100"
                     }`}
                   >
@@ -515,12 +524,12 @@ function VoiceDrawerContent({
                       <p className="text-xs font-bold text-zinc-500">
                         Step {idx + 1} · 15 min
                       </p>
-                      <p className="text-sm font-bold text-[#10121B]">{item.title}</p>
+                      <p className="text-sm font-bold text-[#163f35]">{item.title}</p>
                       <p className="text-xs text-zinc-600 mt-0.5">{item.task}</p>
                     </div>
                     <CheckCircle2
                       className={`w-5 h-5 shrink-0 ${
-                        done ? "text-[#10121B]" : "text-zinc-300"
+                        done ? "text-[#163f35]" : "text-zinc-300"
                       }`}
                     />
                   </button>
@@ -584,7 +593,7 @@ function SarvamAudioRefresher({ topicIds, apiConfigured, initialLanguage = "en-I
       <select id="refresher-language" value={language} disabled={busy} onChange={e => { setLanguage(e.target.value); setRunning(false); setRemaining(60); setResult(null); setError(""); }} className="rounded-xl border border-zinc-200 bg-white p-2 text-sm">
         {[ ["en-IN", "English"], ["ta-IN", "Tamil"], ["hi-IN", "Hindi"], ["te-IN", "Telugu"], ["kn-IN", "Kannada"], ["ml-IN", "Malayalam"] ].map(([id, name]) => <option key={id} value={id}>{name}</option>)}
       </select>
-      <button type="button" disabled={busy || apiConfigured !== true || !!result} onClick={generate} className="rounded-full bg-[#10121B] text-white px-4 py-2 text-xs font-bold disabled:opacity-45">{busy ? "Generating audio…" : result ? "Audio ready" : "Generate with Sarvam"}</button>
+      <button type="button" disabled={busy || apiConfigured !== true || !!result} onClick={generate} className="rounded-full bg-[#163f35] text-white px-4 py-2 text-xs font-bold disabled:opacity-45">{busy ? "Generating audio…" : result ? "Audio ready" : "Generate with Sarvam"}</button>
     </div>
     {apiConfigured === false && <p className="text-xs text-zinc-600">Live Sarvam audio is not configured. You can still use the written notes.</p>}
     {error && <p role="alert" className="text-xs text-rose-700">{error}</p>}
@@ -597,6 +606,7 @@ function SarvamAudioRefresher({ topicIds, apiConfigured, initialLanguage = "en-I
 }
 
 function RefresherQuestContent({
+  saved, onProgress,
   topicId,
   initialTab,
   state,
@@ -609,12 +619,15 @@ function RefresherQuestContent({
   state: ForgeState;
   apiConfigured: boolean | null;
   onClose: () => void;
+  saved:boolean;
+  onProgress:()=>void;
   onNext:(id:string)=>void;
   onCompleteQuest: (topicId: string) => void;
 }) {
   const quest = QUEST_BANK[topicId] || QUEST_BANK.traversal;
   const [tab, setTab] = useState<"refresher" | "warmup">(initialTab);
   const [secondsLeft, setSecondsLeft] = useState(60);
+  useEffect(()=>{if(secondsLeft===0)setRunningTimer(false);},[secondsLeft]);
   const [runningTimer, setRunningTimer] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [wrongChoices, setWrongChoices] = useState<number[]>([]);
@@ -652,21 +665,31 @@ function RefresherQuestContent({
   }
 
   const [alreadyWon] = useState(()=>state.wins.includes(quest.id));
+  const {name:accountName}=useAccount();
+  const topics = Object.values(QUEST_BANK).filter(q=>q.trackId===quest.trackId);
   const next = nextPractice(quest.trackId,state.wins,quest.id);
   const done = state.wins.includes(next.id);
   const feedback = useRef<HTMLDivElement>(null);
-  useEffect(()=>{if(clearedNow) feedback.current?.scrollIntoView({block:"nearest"});},[clearedNow]);
+  const hint = useRef<HTMLParagraphElement>(null);
+  useEffect(()=>{
+    if(wrongChoices.length)hint.current?.scrollIntoView({block:"nearest"});
+  },[wrongChoices]);
+  useEffect(()=>{
+    if (!clearedNow) return;
+    feedback.current?.focus({preventScroll:true});
+    feedback.current?.scrollIntoView({block:"nearest"});
+  },[clearedNow]);
 
   return (
     <div className="space-y-5">
       <ModalHeader
         badge={tab === "refresher" ? "60-SECOND REFRESHER" : "QUICK PRACTICE"}
-        badgeClass={tab === "refresher" ? "bg-[#E4EAFF] text-[#10121B]" : "bg-[#DBF4FF] text-[#10121B]"}
+        badgeClass={tab === "refresher" ? "bg-[#e5ecde] text-[#183d34]" : "bg-[#e3eee2] text-[#183d34]"}
         title={quest.title}
         subtitle={
           alreadyWon
-            ? "Already cleared on this device (+30 XP earned). Replays keep recall sharp."
-            : "Choose an answer to earn 30 XP. You can retry as often as you like."
+            ? "You completed this question. Review it without earning extra points."
+            : "Choose one answer. You can try again with a hint."
         }
         onClose={onClose}
       />
@@ -676,7 +699,7 @@ function RefresherQuestContent({
           type="button"
           onClick={() => setTab("refresher")}
           className={`py-2 rounded-full text-xs font-bold cursor-pointer ${
-            tab === "refresher" ? "bg-white text-[#10121B] shadow-xs" : "text-zinc-500"
+            tab === "refresher" ? "bg-white text-[#183d34] shadow-xs" : "text-zinc-500"
           }`}
         >
           60s Guided Refresher
@@ -685,7 +708,7 @@ function RefresherQuestContent({
           type="button"
           onClick={() => setTab("warmup")}
           className={`py-2 rounded-full text-xs font-bold cursor-pointer ${
-            tab === "warmup" ? "bg-white text-[#10121B] shadow-xs" : "text-zinc-500"
+            tab === "warmup" ? "bg-white text-[#183d34] shadow-xs" : "text-zinc-500"
           }`}
         >
           Try the question
@@ -694,30 +717,31 @@ function RefresherQuestContent({
 
       {tab === "refresher" ? (
         <div className="space-y-4">
-          {apiConfigured && <SarvamAudioRefresher topicIds={[quest.id]} apiConfigured={apiConfigured}/>}
-          <div className="rounded-[22px] bg-[#E4EAFF]/65 p-4 flex items-center justify-between gap-3">
+          {apiConfigured && tracks[quest.trackId].topics.some(topic=>topic.id===quest.id) &&
+            <SarvamAudioRefresher topicIds={[quest.id]} apiConfigured={apiConfigured}/>}
+          <div className="rounded-[22px] bg-[#e5ecde]/65 p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-zinc-600">
                 Guided Walkthrough
               </p>
-              <p className="text-xl font-extrabold tabular-nums text-[#10121B] mt-0.5">
-                00:{String(secondsLeft).padStart(2, "0")}
+              <p className="text-xl font-extrabold tabular-nums text-[#183d34] mt-0.5">
+                {secondsLeft===60?"01:00":"00:"+String(secondsLeft).padStart(2, "0")}
               </p>
             </div>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={toggleBrowserSpeech}
-                className="px-3.5 py-2 rounded-full bg-white text-[#10121B] text-xs font-bold inline-flex items-center gap-1.5 shadow-xs cursor-pointer"
+                className="px-3.5 py-2 rounded-full bg-white text-[#183d34] text-xs font-bold inline-flex items-center gap-1.5 shadow-xs cursor-pointer"
               >
                 <Volume2 className="w-3.5 h-3.5" />
                 {speaking ? "Stop Readout" : "Browser Readout"}
               </button>
               <button
                 type="button"
-                onClick={() => setRunningTimer((r) => !r)}
+                onClick={() => {if(!secondsLeft)setSecondsLeft(60);setRunningTimer(!runningTimer||!secondsLeft);}}
                 aria-label={runningTimer ? "Pause 60s timer" : "Start 60s timer"}
-                className="w-10 h-10 rounded-full bg-[#10121B] text-white flex items-center justify-center cursor-pointer"
+                className="w-10 h-10 rounded-full bg-[#183d34] text-white flex items-center justify-center cursor-pointer"
               >
                 {runningTimer ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
               </button>
@@ -730,7 +754,7 @@ function RefresherQuestContent({
                 key={i}
                 className="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-100 text-sm text-zinc-800 flex items-start gap-3"
               >
-                <span className="w-6 h-6 rounded-full bg-[#E4EAFF] text-[#10121B] text-xs font-extrabold flex items-center justify-center shrink-0">
+                <span className="w-6 h-6 rounded-full bg-[#e5ecde] text-[#183d34] text-xs font-extrabold flex items-center justify-center shrink-0">
                   {i + 1}
                 </span>
                 <span>{step}</span>
@@ -742,19 +766,19 @@ function RefresherQuestContent({
             <button
               type="button"
               onClick={() => setTab("warmup")}
-              className="px-5 py-2.5 rounded-full bg-[#10121B] text-white text-xs font-bold cursor-pointer"
+              className="px-5 py-2.5 rounded-full bg-[#183d34] text-white text-xs font-bold cursor-pointer"
             >
-              Try the question →
+              Try the question
             </button>
           </div>
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="rounded-2xl bg-[#DBF4FF]/60 p-4 border border-[#BFD6FF]">
+          <div className="rounded-2xl bg-[#e3eee2]/60 p-4 border border-[#bfd1c4]">
             <p className="text-xs font-bold uppercase tracking-wider text-zinc-600">
               Choose one answer
             </p>
-            <p className="text-base font-bold text-[#10121B] mt-1">{quest.question}</p>
+            <p className="text-base font-bold text-[#183d34] mt-1">{quest.question}</p>
           </div>
 
           <div className="space-y-2.5">
@@ -777,9 +801,9 @@ function RefresherQuestContent({
                   }}
                   className={`w-full text-left px-4 py-3.5 rounded-2xl border text-sm font-semibold transition-all flex items-center gap-3 cursor-pointer ${
                     isSolved
-                      ? "bg-[#55E6DC] border-[#39CBBF] text-[#10121B]"
+                      ? "bg-[#d6ebd6] border-[#397557] text-[#173b32]"
                       : isWrong
-                        ? "bg-rose-50 border-rose-200 text-rose-700 opacity-65"
+                        ? "bg-rose-50 border-rose-200 text-rose-800"
                         : "bg-white border-zinc-200 hover:border-[#10121B]"
                   }`}
                 >
@@ -793,14 +817,14 @@ function RefresherQuestContent({
           </div>
 
           {wrongChoices.length > 0 && !clearedNow && (
-            <p role="status" className="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5">
-              Try again. Hint: {quest.explanation}
+            <p ref={hint} role="status" className="text-sm font-semibold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5">
+              Try again. Hint: {quest.hint}
             </p>
           )}
 
           {clearedNow && (
-            <div ref={feedback} role="status" className="forge-success relative rounded-2xl bg-[#55E6DC]/45 border border-[#39CBBF] p-4 space-y-2">
-              <p className="text-sm font-extrabold text-[#10121B]">
+            <div ref={feedback} tabIndex={-1} role="status" className="forge-success relative rounded-2xl bg-[#e3eee2] border border-[#b0c7b4] p-4 space-y-2">
+              <p className="text-sm font-extrabold text-[#163f35]">
                 {!alreadyWon && <span aria-hidden="true" className="forge-burst">
                   {Array.from({length:14},(_,i)=><i key={i} style={{
                     "--angle": (i*26-170)+"deg",
@@ -808,15 +832,16 @@ function RefresherQuestContent({
                     backgroundColor:["#8246ee","#f0458f","#2584ed","#76bb17"][i%4]
                   } as React.CSSProperties}/>)}
                 </span>}
-                {alreadyWon ? "Practice Complete!" : "Quest Cleared! +30 Kairo XP"}
+                {alreadyWon ? "Correct! Review complete." : "Correct! +30 XP"}
               </p>
-              <p className="text-xs text-zinc-700">{quest.explanation}</p>
+              <p className="text-sm">{quest.trackId==="german"?"German":"Coding"} &middot; {topics.filter(q=>state.wins.includes(q.id)).length} of {topics.length} complete. {saved?accountName?"Local account practice.":"Saved in this browser.":"Temporary session only."}</p>
+              <p className="text-sm text-zinc-700">{quest.explanation}</p>
               <p className="text-xs font-semibold text-zinc-800 pt-1">
-                Try this next · {quest.warmupTask}
+                On your own · {quest.warmupTask}
               </p>
               <div className="flex flex-wrap gap-3 text-sm font-bold">
-                {!done && <button className="bg-zinc-900 text-white rounded-full px-4 py-3" onClick={()=>onNext(next.id)}>Next question →</button>}
-                <button className="underline py-2" onClick={onClose}>{done ? "Track complete! See progress" : "See my progress"}</button>
+                <button className="bg-[#173d35] text-white rounded-full px-4 py-3" onClick={()=>onNext(next.id)}>{done?"Review":"Next"} · {next.title}</button>
+                <button className="underline py-2" onClick={onProgress}>{done ? "All questions answered · See progress" : "See my progress"}</button>
               </div>
             </div>
           )}
@@ -892,7 +917,7 @@ function ComebackScanContent({
     <div className="space-y-5">
       <ModalHeader
         badge="KAIRO RETURN · SARVAM PRISM"
-        badgeClass="bg-[#E4EAFF] text-[#10121B]"
+        badgeClass="bg-[#e5ecde] text-[#163f35]"
         title="What do you remember?"
         subtitle="Speak or type three answers. When you stop, Sarvam transcribes your voice. Review the text before scoring."
         onClose={onClose}
@@ -911,7 +936,7 @@ function ComebackScanContent({
                 setErrorMsg("");
               }}
               className={`px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer ${
-                trackId === id ? "bg-[#10121B] text-white" : "text-zinc-600"
+                trackId === id ? "bg-[#163f35] text-white" : "text-zinc-600"
               }`}
             >
               {tracks[id].title}
@@ -930,7 +955,7 @@ function ComebackScanContent({
           <button
             type="button"
             onClick={() => setShowDemoVideo((v) => !v)}
-            className="text-zinc-600 hover:text-[#10121B] cursor-pointer"
+            className="text-zinc-600 hover:text-[#163f35] cursor-pointer"
           >
             {showDemoVideo ? "Hide 15s Demo" : "Watch 15s Prism Demo"}
           </button>
@@ -938,7 +963,7 @@ function ComebackScanContent({
       </div>
 
       {showDemoVideo && (
-        <div className="rounded-2xl bg-[#10121B] p-3 text-white space-y-2">
+        <div className="rounded-2xl bg-[#163f35] p-3 text-white space-y-2">
           <p className="text-xs text-zinc-300">
             Recorded live Prism scan from the original prototype. Sample answers, 15 seconds.
           </p>
@@ -956,10 +981,10 @@ function ComebackScanContent({
         {track.topics.map((topic, idx) => (
           <div key={topic.id} className="rounded-2xl border border-zinc-200 p-3.5 space-y-2">
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded-full bg-[#E4EAFF] text-[#10121B] text-[11px] font-extrabold">
+              <span className="px-2 py-0.5 rounded-full bg-[#e5ecde] text-[#163f35] text-[11px] font-extrabold">
                 0{idx + 1}
               </span>
-              <span className="text-sm font-bold text-[#10121B]">{topic.name}</span>
+              <span className="text-sm font-bold text-[#163f35]">{topic.name}</span>
             </div>
             <p className="text-xs text-zinc-600">{topic.question}</p>
             <ScanMic label={topic.name} disabled={micBusy || busy} onBusy={setMicBusy}
@@ -988,7 +1013,7 @@ function ComebackScanContent({
           <button
             type="submit"
             disabled={busy || micBusy || answeredCount !== track.topics.length || apiConfigured === false}
-            className="px-5 py-2.5 rounded-full bg-[#10121B] text-white text-xs font-bold inline-flex items-center gap-2 disabled:opacity-45 cursor-pointer"
+            className="px-5 py-2.5 rounded-full bg-[#163f35] text-white text-xs font-bold inline-flex items-center gap-2 disabled:opacity-45 cursor-pointer"
           >
             {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             {apiConfigured === false ? "Live AI required" : "Analyze with Sarvam Prism →"}
@@ -999,7 +1024,7 @@ function ComebackScanContent({
       {latestResults.length > 0 && (
         <div ref={resultRef} className="pt-4 border-t border-zinc-100 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-extrabold text-[#10121B]">{sample ? "Sample · no XP" : "Your recall map"}</h3>
+            <h3 className="text-sm font-extrabold text-[#163f35]">{sample ? "Sample · no XP" : "Your recall map"}</h3>
             {elapsedMs !== null && (
               <span className="text-[11px] font-bold text-emerald-700">
                 ● Live Sarvam Prism · {(elapsedMs / 1000).toFixed(2)}s
@@ -1009,14 +1034,14 @@ function ComebackScanContent({
           {latestResults.map((r) => (
             <div key={r.id} className="rounded-2xl bg-zinc-50 border border-zinc-100 p-3.5 space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-bold text-[#10121B]">{r.name}</span>
+                <span className="text-sm font-bold text-[#163f35]">{r.name}</span>
                 <span
                   className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase ${
                     r.state === "solid"
-                      ? "bg-[#55E6DC] text-[#10121B]"
+                      ? "bg-[#dae9d3] text-[#163f35]"
                       : r.state === "rusty"
                         ? "bg-[#D4FAF5] text-[#9D174D]"
-                        : "bg-[#E4EAFF] text-[#5B21B6]"
+                        : "bg-[#e5ecde] text-[#5B21B6]"
                   }`}
                 >
                   {r.state} · {Math.round(r.confidence * 100)}% confidence
@@ -1030,7 +1055,7 @@ function ComebackScanContent({
                 <button
                   type="button"
                   onClick={() => onLaunchWarmup(r.id)}
-                  className="text-xs font-bold text-[#10121B] underline cursor-pointer"
+                  className="text-xs font-bold text-[#163f35] underline cursor-pointer"
                 >
                   Warm up: {r.warmup}
                 </button>
@@ -1059,22 +1084,22 @@ function ExamShieldContent({
     <div className="space-y-5">
       <ModalHeader
         badge="PAUSE FOR LIFE · EXAM SHIELD"
-        badgeClass="bg-[#DBF4FF] text-[#1D4ED8]"
+        badgeClass="bg-[#e5ecde] text-[#1D4ED8]"
         title={state.examShield ? "Exam Shield is Protecting Your Streak" : "Freeze Your Streak Without Guilt"}
         subtitle="Life happens—exams, sprints, or travel won't reset your momentum."
         onClose={onClose}
       />
 
-      <div className="rounded-[22px] bg-[#DBF4FF]/65 p-4 flex items-center gap-4">
+      <div className="rounded-[22px] bg-[#e5ecde]/65 p-4 flex items-center gap-4">
         <div className="w-12 h-12 rounded-full bg-[#5865FF] text-white flex items-center justify-center shrink-0">
           <Shield className="w-6 h-6" />
         </div>
         <div>
-          <p className="text-sm font-bold text-[#10121B]">
+          <p className="text-sm font-bold text-[#163f35]">
             Current Streak: {state.streak} day{state.streak === 1 ? "" : "s"}
           </p>
           <p className="text-xs text-zinc-600 mt-0.5">
-            Activating Exam Shield adds the blue Shield badge to your Week Challenge and freezes streak decay on this browser.
+            Activating Exam Shield adds the blue Shield badge to your Week Challenge and freezes streak decay for this profile.
           </p>
         </div>
       </div>
@@ -1108,7 +1133,7 @@ function ExamShieldContent({
             onClose();
           }}
           className={`px-5 py-2.5 rounded-full text-xs font-bold text-white cursor-pointer ${
-            state.examShield ? "bg-[#10121B]" : "bg-[#5865FF]"
+            state.examShield ? "bg-[#163f35]" : "bg-[#5865FF]"
           }`}
         >
           {state.examShield ? "Resume Active Streak" : "Activate Exam Shield"}
@@ -1162,51 +1187,51 @@ function ProfileAndSquadContent({
         title={tab === "squad" ? "Local Mode & Squad Preview" : "Your progress"}
         subtitle={
           tab === "squad"
-            ? "Progress is currently saved locally in your browser; multi-user Squad sync requires a cloud database."
-            : "Local milestones and Sarvam API readiness on this machine."
+            ? "Squads are a preview. Shared standings are unavailable."
+            : "Review your practice milestones and voice recap."
         }
         onClose={onClose}
       />
 
-      <div className="rounded-2xl bg-zinc-50 border border-zinc-100 p-4 flex items-center justify-between gap-3">
+      <div className="rounded-2xl bg-zinc-50 border border-zinc-100 p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-bold text-[#10121B]">
-            {state.demoShowcase ? "Sample Showcase Active" : "Live Browser Progress Active"}
+          <p className="text-sm font-bold text-[#163f35]">
+            {state.demoShowcase ? "Sample Showcase Active" : "Personal progress"}
           </p>
           <p className="text-xs text-zinc-500">
             {apiConfigured
               ? "Live Sarvam features are enabled."
-              : "Live AI is disabled. Return to the dashboard to check access."}
+              : "Live AI is unavailable. You can still practise and earn badges."}
           </p>
         </div>
         <button
           type="button"
           onClick={onToggleDemoShowcase}
-          className="px-4 py-2 rounded-full bg-[#10121B] text-white text-xs font-bold shrink-0 cursor-pointer"
+          className="px-4 py-2 rounded-full bg-[#163f35] text-white text-xs font-bold shrink-0 cursor-pointer"
         >
           {state.demoShowcase ? "Show my progress" : "Preview Demo Stats"}
         </button>
       </div>
 
-        {tab === "profile" && <section className="rounded-2xl bg-[#E4EAFF] p-4 space-y-3"><h3 className="font-extrabold">Weekly Voice Report</h3><p className="text-xs text-zinc-600">Last seven days of recorded local activity (excluding sample scans). Tracking begins with this upgrade.</p><div className="grid grid-cols-3 gap-2 text-center"><div><strong>{week.activeDays}</strong><p className="text-xs">Active days</p></div><div><strong>{week.quests}</strong><p className="text-xs">Practices</p></div><div><strong>{week.scans}</strong><p className="text-xs">Recall scans</p></div></div><button type="button" onClick={generateReport} disabled={reportBusy || apiConfigured !== true || !!report} className="bg-[#10121B] text-white px-4 py-2 rounded-full text-xs font-bold disabled:opacity-45">{reportBusy?"Generating…":report?"Report ready":"Listen to weekly recap"}</button>{reportError&&<p role="alert" className="text-xs text-rose-700">{reportError}</p>}{report&&reportUrl&&<div className="space-y-2"><audio controls className="w-full" src={reportUrl}/><a href={reportUrl} download="kairo-weekly-report.wav" className="text-xs font-bold underline">Download audio</a><p className="text-xs">{report.text}</p></div>}</section>}
+        {tab === "profile" && <section className="rounded-2xl bg-[#e9eedf] p-4 space-y-3"><h3 className="font-extrabold">Weekly Voice Report</h3><p className="text-xs text-zinc-600">Your last seven days of skill practice. Sample scans are excluded.</p><div className="grid grid-cols-3 gap-2 text-center"><div><strong>{week.activeDays}</strong><p className="text-xs">Active days</p></div><div><strong>{week.quests}</strong><p className="text-xs">Practices</p></div><div><strong>{week.scans}</strong><p className="text-xs">Recall scans</p></div></div><button type="button" onClick={generateReport} disabled={reportBusy || apiConfigured !== true || !!report} className="bg-[#163f35] text-white px-4 py-2 rounded-full text-xs font-bold disabled:opacity-45">{reportBusy?"Generating…":report?"Report ready":"Listen to weekly recap"}</button>{reportError&&<p role="alert" className="text-xs text-rose-700">{reportError}</p>}{report&&reportUrl&&<div className="space-y-2"><audio controls className="w-full" src={reportUrl}/><a href={reportUrl} download="kairo-weekly-report.wav" className="text-xs font-bold underline">Download audio</a><p className="text-xs">{report.text}</p></div>}</section>}
         <div className="space-y-2">
         {badges.map((b) => (
           <div
             key={b.name}
             className={`rounded-2xl p-3.5 border flex items-center justify-between gap-3 ${
-              b.won ? "bg-[#55E6DC]/35 border-[#39CBBF]" : "bg-white border-zinc-100 opacity-70"
+              b.won ? "bg-[#e4eedf] border-[#adbfac]" : "bg-white border-zinc-100 opacity-70"
             }`}
           >
             <div className="flex items-center gap-3">
-              <div className={`w-9 h-9 rounded-full flex items-center justify-center ${b.won ? "bg-[#10121B] text-[#55E6DC]" : "bg-zinc-100 text-zinc-400"}`}>
+              <div className={`w-9 h-9 rounded-full flex items-center justify-center ${b.won ? "bg-[#163f35] text-[#f6dfae]" : "bg-zinc-100 text-zinc-400"}`}>
                 <Award className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-sm font-bold text-[#10121B]">{b.name}</p>
+                <p className="text-sm font-bold text-[#163f35]">{b.name}</p>
                 <p className="text-xs text-zinc-500">{b.desc}</p>
               </div>
             </div>
-            <span className="text-xs font-bold text-[#10121B]">{b.won ? "Unlocked" : "Locked"}</span>
+            <span className="text-xs font-bold text-[#163f35]">{b.won ? "Unlocked" : "Locked"}</span>
           </div>
         ))}
       </div>

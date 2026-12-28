@@ -1,9 +1,11 @@
 "use client";
 
+import {useAccount} from "./Account";
 import { ArrowRight, BookOpen, Check, Mic, Play } from "lucide-react";
 import { useState } from "react";
-import { KairoMark, KairoCore, GlossyTreeIcon } from "./PastelIcons";
-import { ForgeState, nextPractice, QUEST_BANK, TrackId } from "@/lib/forge-data";
+import { KairoCore } from "./PastelIcons";
+import { DayLandscape } from "./DayLandscape";
+import { ForgeState, nextPractice, practiceQuestions, practiceUnits, QUEST_BANK, TrackId } from "@/lib/forge-data";
 
 interface Props {
   state: ForgeState;
@@ -11,7 +13,9 @@ interface Props {
   onStart: (topic: string) => void;
   onNotes: () => void;
   onScan: () => void;
-  onDay:()=>void;
+  progress:boolean;
+  offline:boolean;
+  saved:boolean;
   onDashboard: () => void;
   access: React.ReactNode;
 }
@@ -36,68 +40,82 @@ export function KairoOrbit() {
   </button>;
 }
 
-export function PracticeStart({ state, live, onStart, onNotes, onScan, onDashboard, onDay, access }: Props) {
-  const [demo, setDemo] = useState(false);
-  return <main className="max-w-4xl mx-auto overflow-hidden bg-white sm:rounded-[32px] shadow-xl">
-    <header className="forge-hero bg-[#10121B] text-white p-6 sm:p-10">
-      <div className="flex justify-between items-center gap-2">
-        <div className="flex items-center gap-2 font-extrabold text-lg"><KairoMark/>Kairo</div>
-        <button onClick={onDay} className="ml-auto mr-4 text-xs font-bold text-cyan-200">My day</button><button onClick={onDashboard} className="text-xs font-semibold text-zinc-200 hover:underline">Dashboard →</button>
+export function PracticeStart({state,live,onStart,onNotes,onScan,onDashboard,progress,offline,saved,access}: Props) {
+  const {name:accountName}=useAccount();
+  const [demo,setDemo] = useState(false);
+  const [skill,chooseSkill]=useState<TrackId>(state.wins.length?state.activeTrack:"german");
+  return <main className="my-day study">
+    <aside className="focus-panel">
+      <DayLandscape/>
+      <div className="focus-copy">
+        <div className="eyebrow">{progress?"Your record":"Short practice"}</div>
+        <h1>{progress?"Skill progress":"Practise a skill"}</h1>
+        <p>{progress?"Each correct answer counts once. Revisit any question for practice without extra XP.":"Start with the suggested question or choose a topic you want to try. Get a hint if you miss it."}</p>
       </div>
-      <div className="relative mt-9 sm:mt-12">
-        <div className="forge-copy">
-          <div className="text-xs font-bold uppercase tracking-[.18em] text-[#55E6DC] mb-2">Kairo Return</div>
-          <h1 className="text-[clamp(1.4rem,7vw,2rem)] sm:text-[clamp(2rem,5vw,3rem)] tracking-tight font-extrabold leading-tight">Pick up where<br/>you <span className="text-[#55E6DC]">left off.</span></h1>
-          <p className="mt-4 text-sm sm:text-base text-zinc-300 max-w-md sm:w-[63%]">Choose a skill. Try one question and get a hint if you’re stuck. Your progress stays in this browser.</p>
-        </div>
-        <KairoOrbit/>
-      </div>
-    </header>
-    <div className="p-5 sm:p-10">
-      <div className="flex flex-wrap items-center gap-2 justify-between mb-4">
-        <h2 className="font-extrabold text-lg">What will you practise?</h2>
-        <span className="text-xs text-zinc-600">Free · No sign-up or mic needed</span>
-      </div>
-      <div className="grid sm:grid-cols-2 gap-3">
-        {(["german","dsa"] as TrackId[]).map(id => {
-          const german = id === "german";
-          const q = nextPractice(id,state.wins);
-          return <button key={id} onClick={()=>onStart(q.id)}
-            className={"forge-skill text-left rounded-3xl p-5 flex items-center gap-4 hover:ring-2 ring-zinc-900 " + (german ? "bg-[#55E6DC]" : "bg-[#E4EAFF]")}>
-            {german ? <span aria-hidden className="rounded-full shadow-sm bg-white/75 w-12 h-12 grid place-items-center font-black text-xl shrink-0">Aa</span> : <GlossyTreeIcon className="w-12 h-12 shrink-0"/>}
-            <span className="flex-1"><strong className="block text-lg">{german ? "German" : "Coding · DSA"}</strong>
-              <span className="text-xs">{german ? "Greetings, names & numbers" : "Binary trees & graph search"}</span>
-            </span>
-            <ArrowRight aria-hidden className="bg-zinc-900 text-white p-2 rounded-full w-9 h-9 shrink-0"/>
-          </button>;
+    </aside>
+    <section className="planner">
+      <div className="path-picker" role="group" aria-label="Choose a skill">
+        {(["german","dsa"] as const).map(id=>{
+          const questions=practiceQuestions(id);
+          return <button key={id} aria-pressed={skill===id} onClick={()=>chooseSkill(id)}>
+            {id==="german"?"German":"Coding"}
+            <small>{questions.filter(q=>state.wins.includes(q.id)).length}/{questions.length}</small>
+          </button>
         })}
       </div>
+      <p className="mt-2">{offline?"Offline. Questions still work. ":""}{saved?accountName?"Progress is linked to your local account.":"Correct answers are saved in this browser.":"Temporary session. Answers will be lost on reload."}</p>
+      <PracticePath key={skill} id={skill} state={state} onStart={onStart} progress={progress}/>
+      <button className="link" onClick={onDashboard}>Streaks, badges and recall tools</button>
+      {!progress&&<>
       <div className="flex flex-wrap gap-4 mt-6 text-sm font-bold">
         {live && <button onClick={onScan} className="flex items-center gap-2"><Mic size={17}/>Start voice scan</button>}
-        <button onClick={()=>setDemo(!demo)} aria-expanded={demo} className="flex items-center gap-2"><Play size={16}/>{demo ? "Hide demo" : "Watch a 15s AI scan"}</button>
+        <button disabled={offline} onClick={()=>setDemo(!demo)} aria-expanded={demo} className="flex items-center gap-2"><Play size={16}/>{demo ? "Hide demo" : "Watch a 15s AI scan"}</button>
         <button onClick={onNotes} className="flex items-center gap-2"><BookOpen size={16}/>Use my notes</button>
       </div>
       {demo && <video controls autoPlay playsInline className="w-full rounded-2xl mt-4 bg-black" aria-label="Recorded sample Sarvam Prism scan" src="/HabitForge-Prism-15s.mp4"/>}
+      </>}
       {access}
-    </div>
+    </section>
   </main>;
 }
 
-export function PracticeList({state, query, onStart, onNotes, onChoose}: Pick<Props,"state"|"onStart"|"onNotes"> & {query:string;onChoose:()=>void}) {
-  const list = Object.values(QUEST_BANK).filter(q => query.trim()
+function PracticePath({id,state,onStart,progress}: Pick<Props,"state"|"onStart"|"progress"> & {id:TrackId}) {
+  const list=practiceQuestions(id);
+  const count=list.filter(q=>state.wins.includes(q.id)).length;
+  const next=nextPractice(id,state.wins);
+  const action=count===list.length?"Review":count?"Continue":"Start";
+  const label=id==="german"?"German":"Coding";
+  return <section className="track" aria-label={label} key={id}>
+    <div className="day-bar"><h2>{label}</h2><span>{count} of {list.length} complete</span></div>
+    <progress aria-label={label+" questions complete"} max={list.length} value={count}/>
+    <div className="practice-next">
+      <button className="ink" onClick={()=>onStart(next.id)}>{action} {label}<ArrowRight size={16}/></button>
+      <span><small>{count===list.length?"Review suggestion":"Up next"}</small>{next.title}</span>
+    </div>
+    <div className="practice-units">
+      {practiceUnits[id].map(unit=>{
+        const completed=unit.ids.filter(key=>state.wins.includes(key)).length;
+        return <details key={unit.title} open={progress&&unit.ids.includes(next.id)||undefined}>
+          <summary>{unit.title}<small aria-label={completed+" of "+unit.ids.length+" complete"}>{completed}/{unit.ids.length}</small></summary>
+          {unit.ids.map(key=><button className="topic" key={key} data-topic={key} onClick={()=>onStart(key)}>
+            {QUEST_BANK[key].title}<small>{state.wins.includes(key)?<><Check size={15}/>Review</>:key===next.id?"Up next":"Practise"}</small>
+          </button>)}
+        </details>
+      })}
+    </div>
+  </section>;
+}
+
+export function PracticeList({state, query, onStart}: Pick<Props,"state"|"onStart"> & {query:string}) {
+  const list = [...practiceQuestions("german"),...practiceQuestions("dsa")].filter(q => query.trim()
     ? [q.title,q.trackId,q.question].join(" ").toLowerCase().includes(query.trim().toLowerCase())
     : q.trackId === state.activeTrack);
-  return <section className="rounded-3xl bg-white border border-zinc-200 p-4 shadow-sm">
-    <div className="flex flex-wrap gap-3 items-center justify-between mb-3">
-      <h2 className="font-extrabold">{query.trim() ? "Search results" : state.activeTrack === "dsa" ? "Coding · DSA" : "German basics"}</h2>
-      <div className="flex gap-4 text-xs font-bold"><button onClick={onChoose}>Switch skill</button><button onClick={onNotes}>My notes</button></div>
-    </div>
-    <div className="grid sm:grid-cols-3 gap-2">
-      {list.map(q=><button key={q.id} onClick={()=>onStart(q.id)} className="forge-topic flex items-center text-left justify-between gap-2 bg-[#EEF3FF] rounded-2xl p-3 text-xs font-bold hover:bg-[#55E6DC]">
+  return <section aria-label="Practice questions">
+      {query.trim()&&<p role="status">{list.length} results across both skills</p>}
+      {list.map(q=><button key={q.id} onClick={()=>onStart(q.id)} className="forge-topic justify-between">
         <span>{q.title}<span className="block text-zinc-600 font-medium mt-1">{state.wins.includes(q.id) ? "Practise again" : "Start · +30 XP"}</span></span>
         {state.wins.includes(q.id) ? <Check size={16}/> : <ArrowRight size={16}/>}
       </button>)}
       {!list.length && <p className="text-sm sm:col-span-3">No topics found. Try “German” or “trees”.</p>}
-    </div>
   </section>;
 }
