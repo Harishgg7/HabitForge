@@ -160,3 +160,13 @@ test("weekly report credits attempts even without a win and never duplicates tim
   assert.equal(weekReport(completed,shift(date,7),midnight+92000).seconds,0);
   assert.equal(weekReport(emptyJournal,end,midnight+92000).activeDays,0);
 });
+
+test("scheduled practice survives reload and repetition without adding time or completion",()=>{
+  const linked={...habit,practiceId:"cafe-order"};
+  const restored=readJournal(JSON.stringify({...emptyJournal,habits:[linked]}));
+  const [tomorrow]=dayEntries(restored,shift(date,1));
+  assert.equal(tomorrow.practiceId,"cafe-order");
+  assert.equal(tomorrow.done,false);
+  assert.equal(tomorrow.seconds,0);
+  assert.throws(()=>readJournal(JSON.stringify({...emptyJournal,habits:[{...habit,practiceId:123}]})));
+});

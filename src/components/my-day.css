@@ -440,6 +440,9 @@
 .study .path-picker button[aria-pressed=true] small {color:#d5e7da}
 .study .path-picker+p {font-size:14px;color:#496156}
 .study .practice-units {margin-bottom:12px}
+.study .track .plan-practice {min-height:44px;margin:-6px 0 8px;padding-inline:0;color:#215748;font-size:14px;font-weight:600}
+.study .plan-practice+p {font-size:14px;margin-bottom:12px}
+.my-day .focus-copy .open-practice {min-height:44px;color:#f8e8bc;padding-left:0}
 @media(max-width:670px){
   .study .track {margin-top:12px;padding-top:12px}
   .study .track progress {margin:10px 0}

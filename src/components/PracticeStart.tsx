@@ -1,7 +1,7 @@
 "use client";
 
 import {useAccount} from "./Account";
-import { ArrowRight, BookOpen, Check, Mic, Play } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarPlus, Check, Mic, Play } from "lucide-react";
 import { useState } from "react";
 import { KairoCore } from "./PastelIcons";
 import { DayLandscape } from "./DayLandscape";
@@ -11,6 +11,7 @@ interface Props {
   state: ForgeState;
   live: boolean;
   onStart: (topic: string) => void;
+  onPlan: (topic:string) => string;
   onNotes: () => void;
   onScan: () => void;
   progress:boolean;
@@ -40,7 +41,7 @@ export function KairoOrbit() {
   </button>;
 }
 
-export function PracticeStart({state,live,onStart,onNotes,onScan,onDashboard,progress,offline,saved,access}: Props) {
+export function PracticeStart({state,live,onStart,onPlan,onNotes,onScan,onDashboard,progress,offline,saved,access}: Props) {
   const {name:accountName}=useAccount();
   const [demo,setDemo] = useState(false);
   const [skill,chooseSkill]=useState<TrackId>(state.wins.length?state.activeTrack:"german");
@@ -64,7 +65,7 @@ export function PracticeStart({state,live,onStart,onNotes,onScan,onDashboard,pro
         })}
       </div>
       <p className="mt-2">{offline?"Offline. Questions still work. ":""}{saved?accountName?"Progress is linked to your local account.":"Correct answers are saved in this browser.":"Temporary session. Answers will be lost on reload."}</p>
-      <PracticePath key={skill} id={skill} state={state} onStart={onStart} progress={progress}/>
+      <PracticePath key={skill} id={skill} state={state} onStart={onStart} onPlan={onPlan} progress={progress}/>
       <button className="link" onClick={onDashboard}>Streaks, badges and recall tools</button>
       {!progress&&<>
       <div className="flex flex-wrap gap-4 mt-6 text-sm font-bold">
@@ -79,7 +80,8 @@ export function PracticeStart({state,live,onStart,onNotes,onScan,onDashboard,pro
   </main>;
 }
 
-function PracticePath({id,state,onStart,progress}: Pick<Props,"state"|"onStart"|"progress"> & {id:TrackId}) {
+function PracticePath({id,state,onStart,onPlan,progress}: Pick<Props,"state"|"onStart"|"onPlan"|"progress"> & {id:TrackId}) {
+  const [notice,showNotice]=useState("");
   const list=practiceQuestions(id);
   const count=list.filter(q=>state.wins.includes(q.id)).length;
   const next=nextPractice(id,state.wins);
@@ -92,6 +94,8 @@ function PracticePath({id,state,onStart,progress}: Pick<Props,"state"|"onStart"|
       <button className="ink" onClick={()=>onStart(next.id)}>{action} {label}<ArrowRight size={16}/></button>
       <span><small>{count===list.length?"Review suggestion":"Up next"}</small>{next.title}</span>
     </div>
+    <button className="plan-practice" onClick={()=>showNotice(onPlan(next.id))}><CalendarPlus size={17}/>Plan 5 minutes today</button>
+    {notice&&<p role="status">{notice}</p>}
     <div className="practice-units">
       {practiceUnits[id].map(unit=>{
         const completed=unit.ids.filter(key=>state.wins.includes(key)).length;

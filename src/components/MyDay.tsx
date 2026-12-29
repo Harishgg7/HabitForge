@@ -1,6 +1,8 @@
 "use client";
 
 import {useAccount} from "./Account";
+import {useImperativeHandle,type Ref} from "react";
+import {QUEST_BANK} from "@/lib/forge-data";
 import {Fragment,useEffect,useState,useRef, type ReactNode} from "react";
 import {BookOpen, Footprints, Laptop, Check, ChevronLeft, ChevronRight, Ellipsis, Play, Plus, Sparkles, Timer} from "lucide-react";
 import {DayLandscape} from "./DayLandscape";
@@ -33,7 +35,8 @@ async function ask(input:object){
   return data;
 }
 
-export function MyDay({weekly,onReturn,live,offline,retry,access,onFocusStatus}:{weekly:boolean;onReturn:()=>void;onFocusStatus:(label:string)=>void;live:boolean;offline:boolean;retry:()=>Promise<void>;access:ReactNode}){
+export type DayActions={planPractice:(id:string)=>string};
+export function MyDay({planner,onPractice,weekly,onReturn,live,offline,retry,access,onFocusStatus}:{planner:Ref<DayActions>;onPractice:(id:string)=>void;weekly:boolean;onReturn:()=>void;onFocusStatus:(label:string)=>void;live:boolean;offline:boolean;retry:()=>Promise<void>;access:ReactNode}){
   const {store,name:accountName}=useAccount();
   const [reportDate,pickDate]=useState("");
   const [journal,set]=useState<Journal>(emptyJournal);
@@ -159,7 +162,7 @@ export function MyDay({weekly,onReturn,live,offline,retry,access,onFocusStatus}:
     if(!edit?.title.trim()||busy||editConflict)return;
     const e={...edit,title:edit.title.trim(),firstStep:edit.firstStep?.trim()||undefined};
     const j=put(journal,e);
-    if(repeat&&!recurring)j.habits=[...j.habits,{id:e.id,from:date,title:e.title,time:e.time,minutes:e.minutes,firstStep:e.firstStep}];
+    if(repeat&&!recurring)j.habits=[...j.habits,{id:e.id,from:date,title:e.title,time:e.time,minutes:e.minutes,firstStep:e.firstStep,practiceId:e.practiceId}];
     if(edit.date!==today)select(edit.date);
     set(j);change(null);choose("");why(undefined);setQuick("");say(editingExisting?"Changes saved.":"Activity added to your schedule.");
     if(date===today&&!timer)requestAnimationFrame(()=>document.getElementById("rescue")?.scrollIntoView({block:"start"}));
@@ -194,6 +197,23 @@ export function MyDay({weekly,onReturn,live,offline,retry,access,onFocusStatus}:
   }
   const editingExisting=items.some(x=>x.id===edit?.id);
   const locked=!ready||!!busy||!!edit;
+  useImperativeHandle(planner,()=>({
+    planPractice(id){
+      const q=QUEST_BANK[id];
+      if(!q||!ready||busy)return "The planner is busy. Try again in a moment.";
+      if(edit||planning||quick.trim())return "Finish your open draft in My day first.";
+      const existing=dayEntries(journal,today).find(e=>e.practiceId===id&&!e.done&&!e.skipped);
+      if(existing)return "Already on today's schedule. Open My day to start it.";
+      select("");
+      editItem({...makeEntry({title:(q.trackId==="german"?"German":"Coding")+" · "+q.title,time:"",minutes:5,practiceId:id},today),
+        firstStep:"Try one question and explain your answer in your own words."});
+      return "";
+    }
+  }));
+  function practiceLink(id?:string){
+    if(!id||!Object.hasOwn(QUEST_BANK,id))return null;
+    return <button className="link open-practice" onClick={()=>onPractice(id)}><BookOpen size={16}/>Open question</button>;
+  }
   const quickStart=!items.length&&!edit&&!planning&&date===today&&!timer;
   const reviewDate=date>today?today:date;
   const recent=ready?Array.from({length:7},(_,i)=>{
@@ -260,6 +280,7 @@ export function MyDay({weekly,onReturn,live,offline,retry,access,onFocusStatus}:
           <div className="countdown" role="timer">{String(Math.floor(left/60)).padStart(2,"0")}:{String(left%60).padStart(2,"0")}</div>
           <progress max={timer.length||timer.left||1} value={Math.max(0,(timer.length||timer.left)-left)} aria-label="Session elapsed"/>
           {active.firstStep&&<p>{active.firstStep}</p>}
+            {practiceLink(active.practiceId)}
           <p>Time counts down while you work. Stop to log time and keep the task open, or mark it done.</p>
           <div className="actions">
             <button className="ink" onClick={()=>{const n=Date.now();update(n);set(timer.started===null?{...journal,timer:{...timer,started:n}}:settle(journal,n,"pause"));}}>{timer.started===null?"Resume":"Pause"}</button>
@@ -296,6 +317,7 @@ export function MyDay({weekly,onReturn,live,offline,retry,access,onFocusStatus}:
             <button className="link" onClick={()=>why(undefined)}>Cancel</button>
           </div></>:<>
           <p>{next.firstStep||"Start with the smallest part you can do now."}</p>
+          {practiceLink(next.practiceId)}
           <div className="actions">
             <button className="ink" disabled={locked} onClick={()=>begin(next,focusSeconds(next))}><Play size={14} fill="currentColor"/>Focus for {duration(focusSeconds(next))}</button>
             {focusSeconds(next)>120&&<button className="link" disabled={locked} onClick={()=>begin(next,120)}>Just 2 minutes</button>}
@@ -379,7 +401,7 @@ export function MyDay({weekly,onReturn,live,offline,retry,access,onFocusStatus}:
             <p>Keep the latest record and its logged time. You can make a separate draft from your edits or cancel.</p>
             <button type="button" className="soft" onClick={()=>editItem({...makeEntry({title:edit.title,minutes:edit.minutes,time:""},edit.date),firstStep:edit.firstStep})}>Make a separate draft</button>
           </div>}
-          <label>Activity name<input autoFocus required aria-label="Activity name" placeholder="Walk, finish a report, call a friend…" maxLength={100} value={edit.title} onChange={e=>change({...edit,title:e.target.value})}/></label>
+          <label>Activity name<input autoFocus required id="practice-draft" aria-label="Activity name" placeholder="Walk, finish a report, call a friend…" maxLength={100} value={edit.title} onChange={e=>change({...edit,title:e.target.value})}/></label>
           {live&&<><p>Voice input sends audio to Sarvam for transcription.</p><ScanMic label="activity" prompt="Speak activity" disabled={!!busy} onBusy={b=>wait(b?"mic":"")} onText={t=>change({...edit,title:t.slice(0,100)})}/></>}
           <label>First small step (optional)<input maxLength={95} placeholder="Write one sentence" value={edit.firstStep||""} onChange={e=>change({...edit,firstStep:e.target.value})}/></label>
           <div className="day-fields">

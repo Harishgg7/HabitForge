@@ -779,6 +779,7 @@ function RefresherQuestContent({
               Choose one answer
             </p>
             <p className="text-base font-bold text-[#183d34] mt-1">{quest.question}</p>
+            {quest.trackId==="dsa"&&!clearedNow&&<p className="mt-2 text-sm text-[#375447]">Before choosing, trace the steps and explain your reasoning out loud.</p>}
           </div>
 
           <div className="space-y-2.5">

@@ -1,4 +1,4 @@
-export interface Plan { title:string; time:string; minutes:number }
+export interface Plan { title:string; time:string; minutes:number; practiceId?:string }
 export interface Entry extends Plan {
   id:string; date:string; seconds:number; done:boolean; skipped:boolean; reason?:string; firstStep?:string;
 }
@@ -23,7 +23,8 @@ export function readJournal(raw:string):Journal{
   const data:Journal=JSON.parse(raw);
   const valid=(p:Plan & {id:string;firstStep?:string})=>p && typeof p.id==="string" &&
     typeof p.title==="string" && typeof p.time==="string" && Number.isFinite(p.minutes) &&
-    (p.firstStep==null||typeof p.firstStep==="string");
+    (p.firstStep==null||typeof p.firstStep==="string") &&
+    (p.practiceId===undefined||typeof p.practiceId==="string");
   const timer=data?.timer;
   if(!Array.isArray(data?.entries)||!data.entries.every(e=>valid(e)&&typeof e.date==="string"&&Number.isFinite(e.seconds))||
       !Array.isArray(data.habits)||!data.habits.every(h=>valid(h)&&typeof h.from==="string")||
@@ -67,7 +68,7 @@ export function dayEntries(j:Journal,date:string){
   const list=j.entries.filter(x=>x.date===date);
   for(const h of j.habits){
     if(h.from<=date && (!h.until || date<h.until) && !list.some(x=>x.id===h.id))
-      list.push({id:h.id,date,...(h.firstStep?{firstStep:h.firstStep}:{}),title:h.title,time:h.time,minutes:h.minutes,seconds:0,done:false,skipped:false});
+      list.push({id:h.id,date,...(h.firstStep?{firstStep:h.firstStep}:{}),...(h.practiceId?{practiceId:h.practiceId}:{}),title:h.title,time:h.time,minutes:h.minutes,seconds:0,done:false,skipped:false});
   }
   return list.sort((a,b)=>(a.time||"99").localeCompare(b.time||"99"));
 }

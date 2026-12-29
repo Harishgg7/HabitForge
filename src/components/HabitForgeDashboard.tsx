@@ -13,7 +13,7 @@ import {
   syncDailyWindow,
   toggleExamShieldState,
 } from "@/lib/forge-data";
-import { MyDay } from "./MyDay";
+import { MyDay, type DayActions } from "./MyDay";
 import { PracticeStart, PracticeList } from "./PracticeStart";
 import { ComebackFlowCard } from "./ComebackFlowCard";
 import { ActiveModal, InteractiveModals } from "./InteractiveModals";
@@ -29,6 +29,7 @@ export function HabitForgeDashboard() {
   const {store}=useAccount();
   type View = "day" | "practice" | "progress" | "week" | "details";
   const [view, navigate] = useState<View>("day");
+  const planner=React.useRef<DayActions>(null);
   const [focusStatus,setFocusStatus] = useState("");
   const [guide, showGuide] = useState(false);
   const [storageError, setStorageError] = useState(false);
@@ -207,11 +208,16 @@ export function HabitForgeDashboard() {
         <button id="skills-report" aria-pressed={view==="progress"} onClick={()=>go("progress","skills-report")}>Skill progress</button>
       </nav>}
       <div hidden={view!=="day"&&view!=="week"}>
-        <MyDay weekly={view==="week"} onReturn={()=>go("day")} onFocusStatus={setFocusStatus} live={!!apiConfigured&&!offline} offline={offline} retry={refreshStatus} access={judgeAccess}/>
+        <MyDay planner={planner} onPractice={start} weekly={view==="week"} onReturn={()=>go("day")} onFocusStatus={setFocusStatus} live={!!apiConfigured&&!offline} offline={offline} retry={refreshStatus} access={judgeAccess}/>
       </div>
       {view!=="day" && storageError && <p role="alert" className="p-4">Skill progress is temporary. Browser storage is unavailable or unreadable.</p>}
       {(view==="practice"||view==="progress") && <PracticeStart progress={view==="progress"} offline={offline} saved={!storageError} state={state} live={!!apiConfigured} access={judgeAccess}
         onStart={start} onDashboard={()=>go("details")} onNotes={()=>setModal({type:"notes"})}
+        onPlan={id=>{
+          const issue=planner.current?.planPractice(id)??"The planner is still loading.";
+          if(!issue)go("day","practice-draft");
+          return issue;
+        }}
         onScan={()=>setModal({type:"scan"})}/>}
       {view==="details" && <main id="view-details" tabIndex={-1} className="tool-room">
         <header>

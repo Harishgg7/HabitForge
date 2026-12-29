@@ -2,9 +2,18 @@
 
 **The right moment is now.**
 
-[Open Kairo](https://habitforge-sarvam.vercel.app/)
+[Open Kairo](https://habitforge-sarvam.vercel.app/) · [Watch the captioned walkthrough](https://habitforge-sarvam.vercel.app/Kairo-Demo.mp4)
 
 A daily planner and accountability companion. Track planned versus actual time, restart with a two-minute action and practise skills after an interruption.
+
+## Try a comeback in under two minutes
+
+1. Open Practice and choose German. Jump to the café questions and try ordering a coffee. A missed answer gives a hint.
+2. After a correct answer, choose **See my progress**, then **Plan 5 minutes today**. Save the suggested question to your day.
+3. Choose **I'm procrastinating** for a two-minute start. Open the question from the timer, answer it and mark the activity done. Planning alone earns no practice XP.
+4. Open Progress to check your completed questions and time. Reload in the same browser to pick up where you left off.
+
+This walkthrough works as a guest. The final segment of the video shows a previously recorded Sarvam Prism scan under the original HabitForge name. Live AI on the hosted app requires judge access.
 
 ## My Day
 
